@@ -34,6 +34,7 @@ npm start
 
 The check runs TypeScript, Node tests and a full build. Browser tests use Chrome on standard Windows installations. With another system Chrome installation set `BROWSER_CHANNEL=chrome`. Alternatively install Chromium with `npx playwright install chromium` on Linux or macOS. Run the browser tests with port 4173 free. The preview uses [localhost](http://127.0.0.1:4173/renderslip/).
 
+- For README artwork, run `npm run e2e -- sharing.spec.ts` with `RENDERSLIP_URL` set to the published HTTPS site (including its trailing slash). The test only saves distribution images on the public origin. A local preview intentionally links back to itself. The README image test independently checks both QR codes.
 - The optional upstream audit is `python scripts/verify_sources.py` with Python 3.10+ and an authenticated GitHub CLI. Only run it on a trusted checkout.
 - The public URL, owner and default sharing destination are in [core.ts](src/core.ts). Set them to your own before publishing a fork. The publishing job is restricted to this repository's main branch.
 - Original software contributions are MIT. Original data contributions and annotations are CC BY 4.0. Include attribution for any adapted material.
