@@ -1,6 +1,6 @@
 import { encode } from 'uqr'
 import {
-  authorOf,
+  cardCredit,
   clipLabel,
   duration,
   familyTitle,
@@ -68,7 +68,7 @@ export function card(r: Run, lang: Lang, url: string, personal = false) {
     ? t('Self-reported · unreviewed', '个人自报 · 未审核')
     : t('Public report', '公开报告')
   const info = [familyTitle(r), variantTitle(r)].filter(Boolean).join(' / ')
-  const by = personal ? t('Personal result', '个人实测') : authorOf(r)
+  const by = personal ? t('Personal result', '个人实测') : cardCredit(r, lang)
   const content = [
     [failed ? t('Target size', '目标尺寸') : t('Output', '画面尺寸'), sizeOf(r)],
     [failed ? t('Target', '目标时长') : t('Clip', '成片时长'), clipLabel(r, lang)],
@@ -103,7 +103,7 @@ export function card(r: Run, lang: Lang, url: string, personal = false) {
     .map(
       ([l, s], i) =>
         text(104 + 201 * i, 410, l, 23, '#465c80', 400) +
-        text(104 + 201 * i, 454, s, s.length > 13 ? 19 : s.length > 10 ? 23 : 30),
+        text(104 + 201 * i, 454, s, s.length > 13 ? 18 : s.length > 10 ? 23 : s.length > 8 ? 26 : 30),
     )
     .join('')
   const sub = [

@@ -2,9 +2,18 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Resvg } from '@resvg/resvg-js'
 import jsQR from 'jsqr'
-import { runIndex, runs, runURL } from '../src/core.ts'
+import { authorOf, cardCredit, runIndex, runs, runURL } from '../src/core.ts'
 import { card, badge } from '../src/art.ts'
 import { toPersonal, fromRun, personalURL, decodeSlip } from '../src/receipt.ts'
+test('English social images credit a public profile if the renderer lacks CJK glyphs', () => {
+  const report = runIndex.get('genkit-ltx')
+  assert.equal(authorOf(report), 'かみもと')
+  assert.equal(cardCredit(report, 'zh'), authorOf(report))
+  assert.ok(report.externalExample.startsWith('https://' + cardCredit(report, 'en') + '/'))
+  assert.ok(card(report, 'en', runURL(report, 'en')).includes('note.com/sepiablue · CC BY 4.0'))
+  for (const row of runs) assert.match(cardCredit(row, 'en'), /^[\x20-\x7e]+$/)
+})
+
 test('every public slip has a legible, scannable QR that points back to that record', () => {
   for (const r of runs) {
     const lang = 'en',

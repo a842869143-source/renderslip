@@ -2,7 +2,7 @@ import { qrSVG, esc, font } from './art.ts'
 import { caseFor } from './comparisons.ts'
 import type { Pair } from './comparisons.ts'
 import {
-  authorOf,
+  cardCredit,
   clipLabel,
   familyTitle,
   loadNames,
@@ -88,7 +88,7 @@ export function pairCard(pair: Pair, lang: Lang, url: string) {
       const by =
         r.id === 'personal'
           ? t('Self-report', '个人自报')
-          : authorOf(r) + (sources[r.src]?.license ? ' · CC BY 4.0' : '')
+          : cardCredit(r, lang) + (sources[r.src]?.license ? ' · CC BY 4.0' : '')
       const measurement = timeLabel(r, lang) + (r.basis === 'mean' ? t(' avg', ' 均值') : '')
       return (
         '<rect x="' +

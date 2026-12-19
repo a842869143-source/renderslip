@@ -705,10 +705,9 @@ h2 {
 }
 .row {
   display: grid;
-  grid-template-columns: 43px minmax(130px, 1.44fr) minmax(86px, 1fr) minmax(100px, 0.96fr) minmax(
-      94px,
-      0.94fr
-    ) 30px;
+  grid-template-columns:
+    43px minmax(130px, 1.44fr) minmax(86px, 1fr) minmax(100px, 0.96fr) minmax(94px, 0.94fr)
+    30px;
   align-items: center;
   width: 100%;
   text-align: left;
@@ -1596,10 +1595,9 @@ legend {
     font-size: 16px;
   }
   .row {
-    grid-template-columns: 39px minmax(111px, 1.34fr) minmax(85px, 1fr) minmax(
-        85px,
-        0.94fr
-      ) 107px 22px;
+    grid-template-columns:
+      39px minmax(111px, 1.34fr) minmax(85px, 1fr) minmax(85px, 0.94fr)
+      107px 22px;
     gap: 4px;
   }
   .mark {

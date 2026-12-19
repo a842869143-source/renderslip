@@ -23,6 +23,7 @@ export interface Run {
   line?: number
   anchor: string
   author?: string
+  authorProfile?: string
   gpu: string
   ram?: number
   ramUnit?: string
@@ -172,6 +173,10 @@ export function refLink(r: Run, file?: string) {
 }
 export const workflowLink = (r: Run) => r.externalExample || (r.example ? refLink(r, r.example) : '')
 export const authorOf = (r: Run) => r.author || sources[r.src]?.author || ''
+// Static English images are rendered on machines without CJK fonts. In that case
+// credit the author's public profile. The original name remains on the source page.
+export const cardCredit = (r: Run, lang: Lang) =>
+  lang === 'en' && r.authorProfile ? r.authorProfile : authorOf(r)
 export const runURL = (r: Run, lang: Lang, base = publicSite) =>
   base + 'r/' + r.id + '/' + (lang === 'zh' ? '?lang=zh' : '')
 export const badgeURL = (r: Run, base = publicSite) => base + 'badges/' + r.id + '.svg'
