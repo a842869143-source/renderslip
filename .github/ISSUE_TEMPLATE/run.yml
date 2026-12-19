@@ -1,0 +1,30 @@
+name: Contribute a measured run · 提交实测
+description: Include an actual completion, failure or unusable output. 成功、失败或无效输出都欢迎。
+title: "[Run] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can [make a slip locally](https://a842869143-source.github.io/renderslip/?add=1) first. Only post its reviewed fields and public evidence.
+        可先在浏览器本地生成小票。请勿上传完整历史、原始工作流、路径、提示词或私人素材。
+  - type: textarea
+    id: fields
+    attributes:
+      label: Reviewed RenderSlip JSON or run details · 确认过的小票 JSON 或实测参数
+      description: Give the GPU, model version, input type, frame count, size, steps, load state, result and seconds.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Public evidence and timing scope · 公开证据与计时范围
+      description: Link a public report or give reproducible settings with a redacted measurement. Mark any cache hits, changes and failure stages.
+    validations:
+      required: true
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: Publication · 发布
+      options:
+        - label: I checked these fields and can share my contribution under CC BY 4.0. 我已核对并有权按 CC BY 4.0 分享本次贡献。
+          required: true

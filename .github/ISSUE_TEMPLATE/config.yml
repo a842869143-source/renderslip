@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Generate a personal slip · 生成个人小票
+    url: https://a842869143-source.github.io/renderslip/?add=1
+    about: Work locally and share only when ready. 本地处理，自行决定是否分享。

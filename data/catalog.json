@@ -1,0 +1,393 @@
+{
+  "date": "2026-12-19",
+  "sources": {
+    "h3lab": {
+      "author": "YHK-AI",
+      "repo": "YHK-AI/MiniMax-H3-Benchmark",
+      "sha": "7ba8d5cec1ae199d27d3a89c907cd937d96e3917",
+      "file": "docs/BENCHMARK.md"
+    },
+    "chris": {
+      "author": "ChrisJohnson89",
+      "repo": "ChrisJohnson89/minimax-h3-comfyui",
+      "sha": "0409aa4b18767cd7d18de66442671e6dfe7f2ea4",
+      "file": "README.md"
+    },
+    "low8": {
+      "author": "0937BOY",
+      "repo": "0937BOY/minimax-h3-8gb-benchmark",
+      "sha": "973bdb00cd8dcb70abf6720704e946df1f36925d",
+      "file": "README.md"
+    },
+    "pi": {
+      "author": "pixelaigc",
+      "repo": "pixelaigc/ComfyUI-MiniMax-H3-pi-H3-Workflow",
+      "sha": "981f2a4de6a0fc5edd873a5124dc1759cba8c4ab",
+      "file": "README.md"
+    },
+    "kasei": {
+      "author": "kasei-san",
+      "repo": "kasei-san/minimax-h3-comfyui-workflows",
+      "sha": "656fbda1add5dec7bd10ac3a603de170349653ca",
+      "file": "README.md"
+    },
+    "blue": {
+      "author": "sepiablue-ai",
+      "repo": "sepiablue-ai/minimax_h3_workflows",
+      "sha": "e109075413044448b6aeb9993383b973bcd6f4c9",
+      "file": "README.md"
+    },
+    "play": {
+      "author": "pengchengwanli2024",
+      "repo": "pengchengwanli2024/minimax-h3-comfyui-playbook",
+      "sha": "39e098eea2b62f107f43e6858770d001393eb291",
+      "file": "docs/benchmarks.md"
+    },
+    "b580": {
+      "author": "dtyssen",
+      "repo": "dtyssen/minimax-h3-intel-arc-b580-cookbook",
+      "sha": "dbaf6f9125a3e472fb1bef4db22fc2f9eafa21a3",
+      "file": "README.md"
+    },
+    "strix": {
+      "author": "JH427",
+      "repo": "JH427/minimax-h3-comfyui-acceleration",
+      "sha": "a8f4109d8e5bb4468b650a788e46bb49bce47374",
+      "file": "README.md"
+    },
+    "cap": {
+      "author": "Tomiigo",
+      "repo": "Tomiigo/minimax-h3-16gb",
+      "sha": "b059dfc34d12482c8348e7e44166e16b2fd48fc5",
+      "file": "README.md"
+    },
+    "ajay": {
+      "author": "Ajay9o9",
+      "repo": "Ajay9o9/runs-on-a-3060",
+      "sha": "cb93e71893684c689dd463fdb36f1ed6be6dadb5",
+      "file": "video/minimax-h3.md"
+    },
+    "genkit": {
+      "author": "GenVidKit",
+      "repo": "TF6cool/comfyui-video-model-vram",
+      "sha": "44ebc2cc180bf534a280fcf95fb873a2bd4e0539",
+      "file": "README.md",
+      "license": "CC BY 4.0"
+    },
+    "metal": {
+      "author": "wesleysimplicio",
+      "repo": "wesleysimplicio/comfyui-applesilicon-optimized",
+      "sha": "74140ad1b844a005c08fea35d2947f6144b400ea",
+      "file": "benchmarks/m5-ultra-wan22.md"
+    },
+    "arc": {
+      "author": "whyissodifficult",
+      "repo": "whyissodifficult/wan22-arc140t",
+      "sha": "79bebc75fb5e013f141e8439174a9606e585fda8",
+      "file": "README.md"
+    },
+    "super": {
+      "author": "QQSSYY8818",
+      "repo": "QQSSYY8818/comfyui-16gb-video-guide",
+      "sha": "8f65673c0104114f8893b64534ef895438cdb083",
+      "file": "README.md"
+    },
+    "roan": {
+      "author": "Roan Weigert",
+      "repo": "roangws/local-ai-video-gpu-benchmark",
+      "sha": "a211df2922a8c94b77a738a9478c14108afcc0b0",
+      "file": "data/results.csv",
+      "license": "CC BY 4.0"
+    },
+    "wan24": {
+      "author": "IguaNaZonE",
+      "url": "https://github.com/Comfy-Org/ComfyUI/discussions/16408"
+    },
+    "lab3090": {
+      "author": "sayomiyori",
+      "repo": "sayomiyori/rtx3090-videogen-lab",
+      "sha": "2d49a40056eb55c988102a96020db010bfedeee0",
+      "file": "README.md"
+    },
+    "kablex": {
+      "author": "Kablex",
+      "repo": "Kablex/ComfyUI-Ref2VA-VSA",
+      "file": "README.md",
+      "sha": "323a0a5f7c636cc70f95464145732f81f04a72e9"
+    },
+    "sun": {
+      "author": "Sunwood-ai-labs",
+      "repo": "Sunwood-ai-labs/minimax-h3-experiment-lab",
+      "file": "verification-log.md",
+      "sha": "990d700f1cb5ce7e977a6a9c49dd622fd1ea9055"
+    },
+    "fuse": {
+      "author": "ByronLeeeee",
+      "repo": "ByronLeeeee/ComfyUI-MiniMax-H3-Optimization-Suite",
+      "file": "EVALUATION_REPORT.md",
+      "sha": "de62f42e0f597c23cb44abca0940a6a89089bad5"
+    },
+    "flash": {
+      "author": "tespio",
+      "repo": "tespio/hyperflow-h3-flash-16gb",
+      "file": "README.md",
+      "sha": "377230e94c39a507a13ad2376541ba3faa5438e3"
+    },
+    "rdna": {
+      "author": "happymy",
+      "repo": "happymy/MinimaxH3-7900xtx",
+      "file": "plan4/0.49.2-性能测试-2026-12-18.md",
+      "sha": "753b8faacd1b169c2fe54c1381ccfc9294bb64e6"
+    }
+  },
+  "gpus": {
+    "3050": [
+      "RTX 3050",
+      8
+    ],
+    "3060": [
+      "RTX 3060",
+      12
+    ],
+    "3090": [
+      "RTX 3090",
+      24
+    ],
+    "4070": [
+      "RTX 4070",
+      12
+    ],
+    "4090": [
+      "RTX 4090",
+      24
+    ],
+    "5090": [
+      "RTX 5090",
+      32
+    ],
+    "4060l": [
+      "RTX 4060 Laptop",
+      8
+    ],
+    "5060ti": [
+      "RTX 5060 Ti",
+      16
+    ],
+    "4090l": [
+      "RTX 4090 Laptop",
+      16
+    ],
+    "b580": [
+      "Intel Arc B580",
+      12
+    ],
+    "8060s": [
+      "Radeon 8060S",
+      null,
+      "shared"
+    ],
+    "5070cap": [
+      "RTX 5070 Ti",
+      null,
+      "cap"
+    ],
+    "m5u": [
+      "Apple M5 Ultra",
+      null,
+      "shared"
+    ],
+    "140t": [
+      "Intel Arc 140T",
+      null,
+      "shared"
+    ],
+    "4080s": [
+      "RTX 4080 SUPER",
+      16
+    ],
+    "5090l": [
+      "RTX 5090 Laptop",
+      24
+    ],
+    "a6000": [
+      "RTX A6000",
+      48
+    ],
+    "pro4500": [
+      "RTX PRO 4500",
+      32
+    ],
+    "pro6000": [
+      "RTX PRO 6000 Server",
+      96
+    ],
+    "pro4000": [
+      "RTX PRO 4000",
+      24
+    ],
+    "5070ti": [
+      "RTX 5070 Ti",
+      16
+    ],
+    "4070tis": [
+      "RTX 4070 Ti SUPER",
+      16
+    ],
+    "7900xtx": [
+      "RX 7900 XTX",
+      24
+    ]
+  },
+  "families": {
+    "h3": "MiniMax H3",
+    "wan": "Wan 2.2",
+    "ltx": "LTX",
+    "hy": "HunyuanVideo"
+  },
+  "notes": {
+    "h3lab": [
+      "Same prompt, seed and model set. Success includes MP4 and audio. The linked API graph is the final 20-step setup. Adjust dimensions, length and steps to match this row.",
+      "同一提示词、种子和模型组，跑完包括音频和 MP4 封装。作者附的是 20 步最终版 API 工作流，其他记录需按本行修改尺寸、帧数和步数。"
+    ],
+    "oom-h3": [
+      "CUDA ran out of memory. No file was produced. This was a one-step test, not a 20-step attempt.",
+      "单步测试时 CUDA 显存不足，没有生成视频。作者未在这组尺寸下测试 20 步。"
+    ],
+    "stall-h3": [
+      "The run stalled during offload. No file was produced. The author did not confirm an out-of-memory error.",
+      "卸载时停滞，没有生成视频。作者没有确认显存不足。"
+    ],
+    "chris": [
+      "Full prompt execution including encoding, sampling, A/V decode and save. Warm text runs changed the seed. The host reported 125 GiB visible.",
+      "计时包括提示编码、采样、音视频解码和保存。热运行的文生视频换了种子，主机可见内存为 125 GiB。"
+    ],
+    "low8": [
+      "One reference image and KJNodes. The author excludes the first run after changing resolution. Each row is a mean. Individual runs can exceed the budget. The source describes the GPU as laptop-class.",
+      "单张参考图，使用 KJNodes。作者排除了切换分辨率后的第一次运行。这里只显示均值，单次有可能超出预算。 原文称显卡为笔记本级别。"
+    ],
+    "pi": [
+      "First/last-frame workflow. The report says 768p and gives approximate times. The shared graph defaults to a different duration.",
+      "首尾帧工作流。作者只标注 768p 和大致耗时，所附工作流默认时长不同。"
+    ],
+    "kasei": [
+      "Turbo changes the LoRA and sampler. Defaults are not per-run step counts. The reported clip duration is approximate.",
+      "Turbo 同时更改 LoRA 和采样器。作者未逐条确认实际步数，成片时长为约数。"
+    ],
+    "blue": [
+      "Two separate cases, not a cold/warm pair. Audio enabled. Duration comes from 124 frames at 24 fps.",
+      "来自两组不同案例，不能当作冷、热运行对照。有音频，时长按 124 帧与 24 fps 换算。"
+    ],
+    "play": [
+      "Includes stereo audio. Prompt, weights and runtime vary across rows. Check version-specific instructions in the report.",
+      "包含立体声音频。各行的提示词、权重和运行环境可能不同，复现前请核对原文版本说明。"
+    ],
+    "b580": [
+      "Rounded duration and timing. The table does not identify the input type for each run. The linked graph is an example.",
+      "时长与用时均为约数。原表没有逐行标注输入方式，关联工作流仅供参考。"
+    ],
+    "strix": [
+      "Warm end-to-end times on ROCm with unified memory. The summary does not list pixel dimensions.",
+      "ROCm 统一内存环境的热运行全程耗时。汇总表没有列出像素尺寸。"
+    ],
+    "cap": [
+      "The author left 8,188 MiB available on a larger GPU and limited host RAM. Length was 226. The VRAM figure includes the desktop. Do not extrapolate to native 8 GB cards.",
+      "人为限制到 8,188 MiB 可用显存，主存也有限额。length 参数为 226，显存读数包含桌面占用。不能外推到原生 8 GB 卡。"
+    ],
+    "turbo4": [
+      "Turbo8 is a weight name. The detailed report lists four sampling steps. The released graph may use different defaults.",
+      "Turbo8 是权重名。作者的详细记录写的是 4 个采样步，发布的工作流默认值可能不同。"
+    ],
+    "retest": [
+      "A 640 × 352 retest with other software using about 7.6 GB of VRAM. Timing under contention.",
+      "640 × 352 复测时，其他软件常驻约 7.6 GB 显存，属于显存被占用时的耗时。"
+    ],
+    "smoke": [
+      "The detailed table for short clips specifies 640 × 352. Check graph size before running.",
+      "短片实测表单独注明了 640 × 352。运行前核对默认尺寸。"
+    ],
+    "ajay": [
+      "ComfyUI prompt time, audio included. The 12 GB setup keeps 5 GB of the DiT on the GPU. Offloaded weights require substantial host RAM.",
+      "按 ComfyUI 整次提示执行计时，带音频。12 GB 方案在 GPU 上保留 5 GB 的扩散模型，其余部分需要主存。"
+    ],
+    "ajoom": [
+      "The 3090 preset failed on the 3060. The smaller successful setup also changed weight placement, resolution and length.",
+      "3060 套用 3090 的配置后显存不足。另一组成功配置同时调整了权重分配、尺寸和长度。"
+    ],
+    "genkit": [
+      "Two reference images, no swap, 47.05 GiB available to the machine. Audio, Turbo and SageAttention off. RAM shown is a measured peak, not installed capacity.",
+      "两张参考图，机器可用 47.05 GiB，无交换分区。关闭音频、Turbo 和 SageAttention。这里的内存数据是实测峰值，装机容量未列出。"
+    ],
+    "genltx": [
+      "First generation with the official ComfyUI image-to-video template and prompt enhancement. Timing by かみもと, indexed by GenVidKit.",
+      "作者かみもと使用官方 ComfyUI 图生视频模板并开启提示词增强时的首次生成。数据由 GenVidKit 收录。"
+    ],
+    "metal": [
+      "80 GPU cores and unified memory. The same 81-frame clip was timed with model loading and input encoding already cached. Includes VAE decode and MP4 export.",
+      "80 个 GPU 核心，统一内存。固定 81 帧，模型加载与输入编码已缓存。计时包括 VAE 解码和导出 MP4。"
+    ],
+    "arc": [
+      "Shared memory with the GPU slider at 50%. The author reports 2 seconds and 11.8–12.3 GB peak shared usage.",
+      "GPU 共享内存滑块设为 50%。原文按 2 秒记录，共享显存峰值为 11.8–12.3 GB。"
+    ],
+    "super": [
+      "The three text runs used the same prompt with different output sizes and clip lengths. Each time includes the first load.",
+      "三种模型的文生视频使用同一提示词，时长和尺寸不同。耗时均包括首次加载。"
+    ],
+    "superimg": [
+      "Same first frame, different frame rates. The author noted subject drift on the LTX clip. A successful render does not rate image quality.",
+      "同一首帧，帧率不同。作者提到 LTX 成片有主体漂移。成功只说明跑完了，画质请另行判断。"
+    ],
+    "wan24": [
+      "The author sells the graphs. Public timings come from the discussion. The 4-step run also changed LoRA and CFG. The cause of the slowdown is unconfirmed.",
+      "作者付费提供工作流。计时来自公开讨论。4 步方案同时改了 LoRA 和 CFG，耗时变长的原因还没有定论。"
+    ],
+    "lab3090": [
+      "The report specifies 49 frames without playback FPS in the table. The cold 4-step timing includes the first LoRA patch. Host RAM is unusually large.",
+      "作者表格只标注了 49 帧，未列出播放帧率。4 步冷运行计入首次 LoRA 加载。主机内存远高于普通家用环境。"
+    ],
+    "roan": [
+      "One rented GPU, one run. Wall time includes loading. The CSV reports peak GPU and host memory, not installed RAM. See the linked graph or runner for defaults.",
+      "租用单卡，每条为一次测试，全程计时含加载。CSV 提供显存和主存峰值，未标明装机内存。默认参数见关联工作流或脚本。"
+    ],
+    "roan-fail": [
+      "Failed with no finished file. The CSV gives time to failure and target format, without a diagnosis. A similar configuration may also have succeeded.",
+      "没有产出成片。CSV 标出了失败前用时和目标画幅，未逐行说明失败原因。类似设置也可能有成功记录。"
+    ],
+    "roan-low": [
+      "The run label says 4K, but the recorded file is 1920 × 1088. Filters use the actual output. The LTX pipeline ran outside ComfyUI.",
+      "测试名称标注 4K，生成文件实际是 1920 × 1088。筛选按文件尺寸。这条使用独立 LTX 管线。"
+    ],
+    "roan-2k": [
+      "The 2K graph can reuse a 768p pass. This is one wall time on a rented host. Cache state for that pass is unclear. Check the multi-stage graph.",
+      "2K 工作流可能复用先前的 768p 结果。租用主机单次计时，前一阶段的缓存状态不明确。请核对多阶段工作流。"
+    ],
+    "kablex": [
+      "Same reference, prompt, seed and shape. Attention and sampler differ. The first run includes initialization. The author rounds the warm times.",
+      "参考图、提示词、种子和尺寸相同，注意力实现和采样器不同。首次运行包含初始化，热运行用时为约数。"
+    ],
+    "sun": [
+      "Runner wall time on a nominal 128 GiB host. The author verified video and sound. The cache/export-only run is excluded. EasyCache can skip some of the requested sampling steps.",
+      "采用运行脚本的全程计时。主机内存按标称 128 GiB 记。作者核对过音视频。已排除纯缓存导出，EasyCache 可能跳过部分请求步数。"
+    ],
+    "black": [
+      "A file existed but every frame was black. The author confirmed this with signal analysis, so this is an invalid output.",
+      "文件已生成，但所有帧均为黑屏。作者通过视频信号分析确认，归入无效输出。"
+    ],
+    "sun-oom": [
+      "CUDA out of memory after 215.27 seconds on an older Docker environment. Other runs used a new base image. No single cause has been isolated.",
+      "使用旧版 Docker 环境，215.27 秒后 CUDA 显存不足。后续换用了新的基础镜像，没有单独证明原因。"
+    ],
+    "fuse": [
+      "Native 16 GB GPU, about 48 GiB RAM. Full prompt time includes loading, decode and muxing. The timing row does not state the input mode or load state.",
+      "原生 16 GB 显卡，主存约 48 GiB。按整次提示执行计时，包括加载、解码和封装。该行没有单独说明输入方式和冷热状态。"
+    ],
+    "flash": [
+      "HyperFlow H3 Flash variant with disk streaming. The draft peak was affected by a prior render, so it is omitted. The standard clip uses the measured file duration.",
+      "HyperFlow H3 Flash 衍生模型，使用磁盘流式加载。草稿显存峰值受上次生成影响，未收录。标准档采用成品文件时长。"
+    ],
+    "rdna": [
+      "Sulphur 3 variant, context 124 with overlap 5. The author verified 447 H.264 frames and AAC audio. Short partial runs and extrapolated values are excluded.",
+      "Sulphur 3 衍生模型，窗口 124，重叠 5。作者确认 447 帧 H.264 和 AAC 音频。未纳入只跑部分步数的结果和外推用时。"
+    ]
+  }
+}

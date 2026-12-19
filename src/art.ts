@@ -1,0 +1,222 @@
+import { encode } from 'uqr'
+import {
+  authorOf,
+  clipLabel,
+  duration,
+  familyTitle,
+  loadNames,
+  pick,
+  ramOf,
+  say,
+  sizeOf,
+  taskNames,
+  timeLabel,
+  variantTitle,
+  vramOf,
+} from './core.ts'
+import { knownHardware } from './receipt.ts'
+import type { Lang, Run } from './core.ts'
+
+export const esc = (value: string) =>
+  value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&apos;')
+export const font = 'Arial, DejaVu Sans, Microsoft YaHei, PingFang SC, sans-serif'
+const ink = '#14274c'
+const blue = '#244ade'
+export function qrData(url: string) {
+  const code = encode(url, { ecc: 'M', border: 4 })
+  let path = ''
+  for (let y = 0; y < code.size; y++)
+    for (let x = 0; x < code.size; x++) if (code.data[y][x]) path += 'M' + x + ' ' + y + 'h1v1h-1Z'
+  return { size: code.size, path }
+}
+export const qrSVG = (url: string, side: number, x = 0, y = 0) => {
+  const { size, path } = qrData(url)
+  return (
+    '<svg x="' +
+    x +
+    '" y="' +
+    y +
+    '" width="' +
+    side +
+    '" height="' +
+    side +
+    '" viewBox="0 0 ' +
+    size +
+    ' ' +
+    size +
+    '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/><path fill="' +
+    ink +
+    '" d="' +
+    path +
+    '"/></svg>'
+  )
+}
+// The card is pure SVG for social previews. PNG export rasterizes exactly the preview the user sees.
+export function card(r: Run, lang: Lang, url: string, personal = false) {
+  const t = (en: string, zh: string) => say(lang, en, zh)
+  const [name, v] = knownHardware[r.gpu]
+  const mem = v ? v + ' GB' : vramOf(r.gpu, lang)
+  const time = timeLabel(r, lang),
+    failed = r.outcome !== 'ok'
+  const tint = failed ? '#b73a27' : personal ? '#7343bc' : '#08785b'
+  const label = personal
+    ? t('Self-reported · unreviewed', '个人自报 · 未审核')
+    : t('Public report', '公开报告')
+  const info = [familyTitle(r), variantTitle(r)].filter(Boolean).join(' / ')
+  const by = personal ? t('Personal result', '个人实测') : authorOf(r)
+  const content = [
+    [failed ? t('Target size', '目标尺寸') : t('Output', '画面尺寸'), sizeOf(r)],
+    [failed ? t('Target', '目标时长') : t('Clip', '成片时长'), clipLabel(r, lang)],
+    [t('Steps', '采样步数'), String(r.steps ?? '—')],
+    [t('System RAM', '系统内存'), ramOf(r)],
+  ]
+  const text = (
+    x: number,
+    y: number,
+    s: string,
+    sz: number,
+    color = ink,
+    weight = 600,
+    anchor = 'start',
+  ) =>
+    '<text x="' +
+    x +
+    '" y="' +
+    y +
+    '" font-size="' +
+    sz +
+    '" font-weight="' +
+    weight +
+    '" fill="' +
+    color +
+    '" text-anchor="' +
+    anchor +
+    '">' +
+    esc(s) +
+    '</text>'
+  const dims = content
+    .map(
+      ([l, s], i) =>
+        text(104 + 201 * i, 410, l, 23, '#465c80', 400) +
+        text(104 + 201 * i, 454, s, s.length > 13 ? 19 : s.length > 10 ? 23 : 30),
+    )
+    .join('')
+  const sub = [
+    pick(lang, taskNames[r.task]),
+    pick(lang, loadNames[r.load]),
+    r.time
+      ? duration(r.time, lang, true)
+      : r.spent
+        ? t('Stopped at ', '中止于 ') + duration(r.spent, lang)
+        : '',
+    r.basis === 'mean' ? t('Mean of ', '均值 ') + r.repeats + (lang === 'zh' ? ' 次' : '') : '',
+  ]
+    .filter(Boolean)
+    .join('   /   ')
+  const tear = Array.from({ length: 53 }, () => 'l10 7 10-7').join('')
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="' +
+    font +
+    '">' +
+    '<rect width="1200" height="630" fill="#dce6ff"/><path fill="white" d="M70 46H1130V576' +
+    'H1130L70 576Z"/><path fill="white" d="M70 575' +
+    tear +
+    'Z"/>' +
+    '<path fill="' +
+    blue +
+    '" d="M86 46h1028q16 0 16 16v71H70V62q0-16 16-16Z"/>' +
+    '<path fill="#fff" d="M104 72h46v11q-9 6 0 12v11h-46V95q9-6 0-12Z"/><path fill="' +
+    blue +
+    '" d="M122 80v18l13-9Z"/>' +
+    text(165, 103, 'RenderSlip', 38, 'white', 700) +
+    text(1096, 101, label, 27, 'white', 600, 'end') +
+    text(104, 194, name + '   /   ' + mem, name.length > 21 ? 33 : 39) +
+    text(104, 242, info, info.length > 40 ? 24 : 27, '#475e87', 400) +
+    text(99, 326, time, time.length > 11 ? 62 : 77, tint, 700) +
+    text(104, 364, sub, sub.length > 56 ? 19 : 22, '#435779', 400) +
+    dims +
+    qrSVG(url, 242, 860, 181) +
+    text(983, 454, t('Open this run', '扫码查看记录'), 21, ink, 600, 'middle') +
+    '<path d="M70 493h1060" stroke="#a1b3da" stroke-width="2" stroke-dasharray="10 8"/>' +
+    '<path d="M70 477a16 16 0 0 1 0 32m1060 0a16 16 0 0 1 0-32" fill="#dce6ff"/>' +
+    text(
+      104,
+      546,
+      by + (r.src === 'roan' || r.src === 'genkit' ? ' · CC BY 4.0' : ''),
+      24,
+      ink,
+      600,
+    ) +
+    text(
+      1096,
+      546,
+      personal ? t('Not in the public dataset', '未进入公开数据集') : 'renderslip / ' + r.id,
+      23,
+      '#51668e',
+      400,
+      'end',
+    ) +
+    '</svg>'
+  )
+}
+
+export function badge(r: Run) {
+  const ok = r.outcome === 'ok',
+    prefix = 'RenderSlip',
+    suffix =
+      knownHardware[r.gpu][0] +
+      ' / ' +
+      familyTitle(r) +
+      (r.clip ? ' ' + clipLabel(r, 'en') : '') +
+      ' / ' +
+      timeLabel(r, 'en') +
+      (r.basis === 'mean' ? ' avg' : '')
+  const w = 105 + suffix.length * 7.5
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="' +
+    w +
+    '" height="24" role="img" aria-label="' +
+    esc(prefix + ' ' + suffix) +
+    '"><rect width="100%" height="24" rx="5" fill="' +
+    (ok ? '#08684f' : '#983620') +
+    '"/><path d="M5 0h81v24H5q-5 0-5-5V5q0-5 5-5" fill="#2445c8"/><g fill="white" font-size="12" font-family="' +
+    font +
+    '" text-anchor="middle"><text x="43" y="16">' +
+    prefix +
+    '</text><text x="' +
+    (86 + w) / 2 +
+    '" y="16">' +
+    esc(suffix) +
+    '</text></g></svg>'
+  )
+}
+export const asImage = (svg: string) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+export function saveBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 30000)
+}
+export async function saveCard(svg: string, filename: string) {
+  const img = new Image()
+  img.src = asImage(svg)
+  await img.decode()
+  const canvas = document.createElement('canvas')
+  canvas.width = 1200
+  canvas.height = 630
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('canvas')
+  ctx.drawImage(img, 0, 0)
+  const png = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'))
+  if (!png) throw new Error('png')
+  saveBlob(png, filename + '.png')
+}

@@ -1,0 +1,15 @@
+name: Report a bug · 报告故障
+description: Report a problem with filtering, sharing, or import. 说明筛选、分享或导入中遇到的问题。
+title: "[Bug] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Browser and version, web or offline · 浏览器版本与网页或离线版本
+  - type: textarea
+    id: problem
+    attributes:
+      label: Steps, expected result and actual result · 操作步骤、预期与实际结果
+      description: Use a public slip ID or a synthetic example. Never paste real histories, personal links, keys or raw logs.
+    validations:
+      required: true

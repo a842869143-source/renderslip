@@ -1,0 +1,21 @@
+name: Correct a record · 更正数据
+description: Flag a bad reading, a missing credit or a broken link. 指出错误、署名或链接问题。
+title: "[Correction] "
+body:
+  - type: input
+    id: record
+    attributes:
+      label: Public record ID or URL · 公开记录编号或链接
+      placeholder: h3lab-draft
+    validations:
+      required: true
+  - type: textarea
+    id: facts
+    attributes:
+      label: What needs to change and why? · 哪里需要更正，为什么？
+      description: Include a public source with a line or timestamp if possible. 请附上可公开的出处和具体位置。
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: "Keep credentials, prompts and raw exports private. 请勿贴出密钥、提示词或原始导出文件。"

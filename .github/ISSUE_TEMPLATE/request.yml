@@ -1,0 +1,28 @@
+name: Request a measurement · 求实测
+description: Ask about a missing device, workflow or target. 说明想测试的硬件和工作流。
+title: "[Request] "
+body:
+  - type: input
+    id: hardware
+    attributes:
+      label: GPU, VRAM and system RAM · 显卡、显存和内存
+      placeholder: Laptop, desktop, unified memory or VRAM cap
+    validations:
+      required: true
+  - type: input
+    id: workflow
+    attributes:
+      label: Model and input type · 模型和输入类型
+      placeholder: Wan 2.2 A14B, image to video
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Resolution, clip length and wait limit · 目标分辨率、成片时长和等待上限
+      placeholder: 832 × 480, 5 s, 20 min
+  - type: textarea
+    id: context
+    attributes:
+      label: Public reference or test question · 公开资料或想验证的问题
+      description: Leave out prompts, raw histories, credentials and private links. 不要粘贴原始日志和私密信息。
