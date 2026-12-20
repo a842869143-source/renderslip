@@ -16,6 +16,7 @@ const types = {
   '.json': 'application/json',
   '.txt': 'text/plain',
   '.png': 'image/png',
+  '.webp': 'image/webp',
 }
 let busy = false,
   dirty = false

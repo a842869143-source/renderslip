@@ -22,7 +22,6 @@ import {
   asOf,
 } from '../src/core.ts'
 import { badge, card } from '../src/art.ts'
-import { getCover } from './cover.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const dist = join(root, 'dist')
@@ -39,7 +38,7 @@ const [font, mark, illustration, css, metadata, records] = await Promise.all(
   [
     fontPath,
     'public/icon.svg',
-    'public/gpu.svg',
+    'public/film.webp',
     'src/style.css',
     'data/catalog.json',
     'data/runs.json',
@@ -63,7 +62,7 @@ const js = async (single) => {
     legalComments: 'inline',
     write: false,
     define: {
-      __GPU_ART__: JSON.stringify(single ? toURI('image/svg+xml', illustration) : ''),
+      __FILM__: JSON.stringify(single ? toURI('image/webp', illustration) : ''),
       __MARK__: JSON.stringify(single ? toURI('image/svg+xml', mark) : ''),
     },
   })
@@ -154,7 +153,7 @@ function page(r, single = '', c) {
     '"><meta name="referrer" content="no-referrer">' +
     '<meta name="asset-root" content="' +
     base +
-    '"><meta name="theme-color" content="#f6f8fe">' +
+    '"><meta name="theme-color" content="#f4f7fd">' +
     '<title>' +
     escaped(title) +
     '</title><meta name="description" content="' +
@@ -203,12 +202,12 @@ await Promise.all([
   write('app.css', style),
   write('app.js', app),
   write('manrope.woff2', font),
-  write('gpu.svg', illustration),
+  write('film.webp', illustration),
   write('icon.svg', mark),
   write('licenses.txt', notices),
   write('data/catalog.json', metadata),
   write('data/runs.json', records),
-  write('cover.png', png(getCover(illustration, runs.length, Object.keys(gpus).length))),
+  write('cover.png', await read('public/cover.png')),
   write(
     'sitemap.xml',
     '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +

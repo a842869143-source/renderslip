@@ -1,4 +1,4 @@
-import { qrSVG, esc, font } from './art.ts'
+import { qrSVG, esc, font, filmFrame, ticketMark, backdrop } from './art.ts'
 import { caseFor } from './comparisons.ts'
 import type { Pair } from './comparisons.ts'
 import {
@@ -72,6 +72,11 @@ export function pairCard(pair: Pair, lang: Lang, url: string) {
     : personal
       ? t('Retest · unreviewed', '个人复测 · 未审核')
       : t('Two recorded runs', '两组实测记录')
+  const [first, second] = pair
+  const longest =
+    first.outcome === 'ok' && second.outcome === 'ok' && first.time && second.time
+      ? Math.max(first.time, second.time)
+      : 0
   const side = pair
     .map((r, i) => {
       const x = i ? 487 : 87
@@ -100,9 +105,12 @@ export function pairCard(pair: Pair, lang: Lang, url: string) {
         label(x + 55, 183, machine, 22, 307, ink, true) +
         label(x, 240, familyTitle(r), 32, 370, ink, true) +
         label(x, 276, variantTitle(r) || r.engine, 21, 373, muted) +
-        label(x, 358, measurement, 58, 370, color, true) +
-        label(x, 405, dims, 24, 365, ink, true) +
-        label(x, 443, settings, 22, 365, muted) +
+        label(x, 342, measurement, 58, 370, color, true) +
+        (longest && r.time
+          ? `<rect x="${x}" y="360" width="339" height="8" rx="4" fill="#e4ebf8"/><rect x="${x}" y="360" width="${(339 * r.time) / longest}" height="8" rx="4" fill="${color}"/>`
+          : '') +
+        label(x, 409, dims, 24, 365, ink, true) +
+        label(x, 447, settings, 22, 365, muted) +
         label(x, 485, by, 19, 365, muted)
       )
     })
@@ -124,21 +132,20 @@ export function pairCard(pair: Pair, lang: Lang, url: string) {
     '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="' +
     font +
     '">' +
-    '<rect width="1200" height="630" fill="#dee7ff"/><rect x="45" y="34" width="1110" height="562" rx="20" fill="white"/>' +
-    '<path fill="' +
-    blue +
-    '" d="M65 34H1135q20 0 20 20v64H45V54q0-20 20-20Z"/>' +
-    '<path fill="white" d="M87 58h46v11q-9 6 0 12v11H87V81q9-6 0-12Z"/><path fill="' +
-    blue +
-    '" d="M105 66v18l13-9Z"/>' +
+    filmFrame() +
+    '<rect x="45" y="34" width="1110" height="562" rx="20" fill="white"/>' +
+    '<path fill="url(#band)" d="M65 34H1135q20 0 20 20v64H45V54q0-20 20-20Z"/>' +
+    ticketMark(110, 75) +
     label(146, 88, 'RenderSlip', 35, 246, 'white', true) +
     label(1110, 88, title, 30, 704, 'white', true, true) +
-    '<path stroke="#dbe2ef" stroke-width="2" d="M465 156v333M866 156v333"/>' +
+    '<path stroke="#dbe2ef" stroke-width="2" d="M465 156v333"/><path stroke="#aebfde" stroke-width="2" stroke-dasharray="8 6" d="M866 118v400"/>' +
     side +
     qrSVG(url, 224, 896, 188) +
     label(1008, 446, t('Open comparison', '扫码查看对比'), 21, 216, ink, true, 'center') +
     '<path d="M45 519H1155" stroke="#a7b6d8" stroke-width="2" stroke-dasharray="10 8"/>' +
-    '<path d="M45 504a15 15 0 0 1 0 30M1155 504a15 15 0 0 0 0 30" fill="#dee7ff"/>' +
+    '<path d="M45 504a15 15 0 0 1 0 30M1155 504a15 15 0 0 0 0 30" fill="' +
+    backdrop +
+    '"/>' +
     label(87, 566, footer, 21, 1030, muted) +
     '</svg>'
   )

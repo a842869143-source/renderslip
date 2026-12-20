@@ -34,7 +34,19 @@ npm start
 
 The check runs TypeScript, Node tests and a full build. Browser tests use Chrome on standard Windows installations. With another system Chrome installation set `BROWSER_CHANNEL=chrome`. Alternatively install Chromium with `npx playwright install chromium` on Linux or macOS. Run the browser tests with port 4173 free. The preview uses [localhost](http://127.0.0.1:4173/renderslip/).
 
-- For README artwork, run `npm run e2e -- sharing.spec.ts` with `RENDERSLIP_URL` set to the published HTTPS site (including its trailing slash). The test only saves distribution images on the public origin. A local preview intentionally links back to itself. The README image test independently checks both QR codes.
+- To refresh the README, use the steps in [Artwork](#artwork). The browser tests check mobile, desktop and reduced-motion media selection, and independently scan the QR codes in the two committed comparisons.
 - The optional upstream audit is `python scripts/verify_sources.py` with Python 3.10+ and an authenticated GitHub CLI. Only run it on a trusted checkout.
 - The public URL, owner and default sharing destination are in [core.ts](src/core.ts). Set them to your own before publishing a fork. The publishing job is restricted to this repository's main branch.
 - Original software contributions are MIT. Original data contributions and annotations are CC BY 4.0. Include attribution for any adapted material.
+
+### Artwork
+
+The repository includes the finished images. Normal builds do not require an image service, FFmpeg or a browser. For new artwork use a browser with a Simplified Chinese font installed. The scripts use the same Chrome or Chromium setup as the browser tests.
+
+1. Run `npm run artwork` to render the covers and the two Wan comparison cards. The ticket values come from the catalogue. The QR codes use the public site set in [core.ts](src/core.ts).
+2. Run `npm run build` to bundle the site. Run `npm run walkthrough` to record the 10-minute query from that offline build. This step needs FFmpeg with `libwebp_anim` on PATH. It uses the actual suggestion button and checks that the 11-minute limit returns a match.
+3. Run `npm run e2e` locally. Check the English and Chinese previews under `.temp/screens` before copying the two `finder-*.png` files to [docs/media](docs/media). An additional check against the public site is available with `RENDERSLIP_URL` set to its HTTPS URL including the trailing slash.
+
+The mountain filmstrip in [public/film.webp](public/film.webp) was generated for this project with OpenAI image generation. It illustrates the app. For benchmark outputs, follow the sample links on individual records.
+
+GitHub can replace media queries containing `prefers-color-scheme` to match a reader's chosen theme. Keep the mobile and reduced-motion rules first and independent of the desktop theme query. Preview both READMEs at phone and desktop widths.

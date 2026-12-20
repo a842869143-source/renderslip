@@ -26,7 +26,6 @@ export const esc = (value: string) =>
     .replaceAll("'", '&apos;')
 export const font = 'Arial, DejaVu Sans, Microsoft YaHei, PingFang SC, sans-serif'
 const ink = '#14274c'
-const blue = '#244ade'
 export function qrData(url: string) {
   const code = encode(url, { ecc: 'M', border: 4 })
   let path = ''
@@ -55,6 +54,28 @@ export const qrSVG = (url: string, side: number, x = 0, y = 0) => {
     path +
     '"/></svg>'
   )
+}
+// A film frame and the same punched ticket used on the finder. All paths stay
+// outside the QR quiet zone, including when printed from the offline build.
+export const backdrop = '#101d39'
+export function filmFrame() {
+  const holes = Array.from(
+    { length: 38 },
+    (_, i) => '<rect x="' + (36 + i * 30) + '" y="11" rx="2.5" width="18" height="12"/>',
+  ).join('')
+  return `<defs>
+    <linearGradient id="band" x2="1" y2="0.17"><stop stop-color="#2858fe"/><stop offset="1" stop-color="#1c3ab4"/></linearGradient>
+    <g id="holes">${holes}</g>
+  </defs>
+  <rect width="1200" height="630" fill="${backdrop}"/>
+  <g fill="#8397c3"><use href="#holes"/><use href="#holes" y="596"/></g>`
+}
+export function ticketMark(x: number, y: number) {
+  return `<g transform="translate(${x} ${y}) rotate(-9) scale(1.34) translate(-20 -20)">
+    <path d="M3 9a5 5 0 0 1 5-5h24a5 5 0 0 1 5 5v7a4 4 0 0 0 0 8v7a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-7a4 4 0 0 0 0-8Z" fill="white"/>
+    <path d="M27 7v26" stroke="#5878e6" stroke-width="2" stroke-dasharray="2 4"/>
+    <path d="M13 13.8q0-1.5 1.3-.7L23 19q1.4 1 0 2l-8.7 5.9q-1.3.8-1.3-.7Z" fill="#214be1"/>
+  </g>`
 }
 // The card is pure SVG for social previews. PNG export rasterizes exactly the preview the user sees.
 export function card(r: Run, lang: Lang, url: string, personal = false) {
@@ -123,16 +144,12 @@ export function card(r: Run, lang: Lang, url: string, personal = false) {
     '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="' +
     font +
     '">' +
-    '<rect width="1200" height="630" fill="#dce6ff"/><path fill="white" d="M70 46H1130V576' +
-    'H1130L70 576Z"/><path fill="white" d="M70 575' +
+    filmFrame() +
+    '<path fill="white" d="M70 106H1130V576H70Z"/><path fill="white" d="M70 575' +
     tear +
     'Z"/>' +
-    '<path fill="' +
-    blue +
-    '" d="M86 46h1028q16 0 16 16v71H70V62q0-16 16-16Z"/>' +
-    '<path fill="#fff" d="M104 72h46v11q-9 6 0 12v11h-46V95q9-6 0-12Z"/><path fill="' +
-    blue +
-    '" d="M122 80v18l13-9Z"/>' +
+    '<path fill="url(#band)" d="M86 46h1028q16 0 16 16v71H70V62q0-16 16-16Z"/>' +
+    ticketMark(126, 89) +
     text(165, 103, 'RenderSlip', 38, 'white', 700) +
     text(1096, 101, label, 27, 'white', 600, 'end') +
     text(104, 194, name + '   /   ' + mem, name.length > 21 ? 33 : 39) +
@@ -143,7 +160,9 @@ export function card(r: Run, lang: Lang, url: string, personal = false) {
     qrSVG(url, 242, 860, 181) +
     text(983, 454, t('Open this run', '扫码查看记录'), 21, ink, 600, 'middle') +
     '<path d="M70 493h1060" stroke="#a1b3da" stroke-width="2" stroke-dasharray="10 8"/>' +
-    '<path d="M70 477a16 16 0 0 1 0 32m1060 0a16 16 0 0 1 0-32" fill="#dce6ff"/>' +
+    '<path d="M70 477a16 16 0 0 1 0 32m1060 0a16 16 0 0 1 0-32" fill="' +
+    backdrop +
+    '"/>' +
     text(
       104,
       546,

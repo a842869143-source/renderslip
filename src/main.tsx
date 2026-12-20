@@ -26,7 +26,7 @@ import {
   variantTitle,
 } from './core.ts'
 import type { Lang, Run, Sort, Filters } from './core.ts'
-import { Dialog, graphic, home, I, Language, offline, Out, useText } from './ui.tsx'
+import { Appearance, Dialog, graphic, home, I, Language, offline, Out, useText } from './ui.tsx'
 import { Compare, Detail, ReceiptMark, Share, compareLink } from './detail.tsx'
 import type { Modal } from './detail.tsx'
 import { AddRun, Request } from './create.tsx'
@@ -213,6 +213,68 @@ function Method() {
     </div>
   )
 }
+function Film({
+  first,
+  second,
+  compare,
+}: {
+  first?: Run
+  second?: Run
+  compare: (pair: [Run, Run]) => void
+}) {
+  const { lang, t } = useText()
+  // Print only timed results from the same report with comparable output settings.
+  const pair: [Run, Run] | undefined =
+    first &&
+    second &&
+    first.time &&
+    second.time &&
+    first.outcome === 'ok' &&
+    second.outcome === 'ok' &&
+    first.src === second.src &&
+    first.gpu === second.gpu &&
+    first.family === second.family &&
+    first.task === second.task &&
+    first.clip &&
+    first.clip === second.clip &&
+    first.width &&
+    first.width === second.width &&
+    first.height &&
+    first.height === second.height &&
+    first.steps &&
+    second.steps &&
+    first.steps !== second.steps
+      ? [first, second]
+      : undefined
+  return (
+    <div class="film">
+      <img class="hero-image" src={graphic} alt="" width="1536" height="1024" />
+      {pair && (
+        <button
+          class="mini-slip"
+          title={t('Compare these settings', '对比这两条记录')}
+          onClick={() => compare(pair)}
+        >
+          <span class="mini-head">
+            {gpus[pair[0].gpu][0]} <I name="right" size={16} />
+          </span>
+          <span class="mini-body">
+            {pair.map((r) => (
+              <span key={r.id}>
+                <span>
+                  {r.steps}
+                  {t(' steps', ' 步')}
+                </span>
+                <strong>{timeLabel(r, lang)}</strong>
+              </span>
+            ))}
+          </span>
+        </button>
+      )}
+    </div>
+  )
+}
+
 function App({ state, set }: { state: Route; set: (next: Route) => void }) {
   const { lang, t } = useText()
   const { library, modal, filters, keyword, category, sort } = state
@@ -311,6 +373,7 @@ function App({ state, set }: { state: Route; set: (next: Route) => void }) {
             <button onClick={() => open({ type: 'about' })}>{t('How it works', '收录规则')}</button>
           </nav>
           <div class="top-actions">
+            <Appearance />
             <button
               class="language icon-btn"
               onClick={() => change({ lang: lang === 'en' ? 'zh' : 'en' })}
@@ -334,9 +397,14 @@ function App({ state, set }: { state: Route; set: (next: Route) => void }) {
         <div class={'hero ' + (library ? 'compact' : '')}>
           <div>
             <h1>
-              {library
-                ? t('All video benchmarks', '视频工作流实测库')
-                : t('Can my GPU render it?', '我的显卡能跑吗？')}
+              {library ? (
+                t('All video benchmarks', '视频工作流实测库')
+              ) : (
+                <>
+                  {t('Can my GPU ', '我的显卡')}
+                  <span>{t('render it?', '能跑吗？')}</span>
+                </>
+              )}
             </h1>
             <p>
               {library
@@ -353,8 +421,8 @@ function App({ state, set }: { state: Route; set: (next: Route) => void }) {
                       ' 条记录中查找具体参数、失败案例和耗时差异。',
                   )
                 : t(
-                    'Check real AI video runs against your GPU and time budget.',
-                    '选好显卡和时间预算，看看哪些 AI 视频工作流有人跑通了。',
+                    'Find an AI video workflow that fits your GPU and time budget.',
+                    '按显卡和时间预算，找有实测记录的 AI 视频工作流。',
                   )}
             </p>
             {!library && (
@@ -368,7 +436,7 @@ function App({ state, set }: { state: Route; set: (next: Route) => void }) {
               </button>
             )}
           </div>
-          {!library && <img class="hero-image" src={graphic} alt="" width="492" height="218" />}
+          {!library && <Film first={selected?.run} second={alt?.run} compare={compare} />}
         </div>
         <Controls
           key={library ? 'lib' : 'find'}

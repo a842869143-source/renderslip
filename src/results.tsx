@@ -107,9 +107,9 @@ export function Heading({
       const over = items.filter((s) => s.flags.length === 1 && s.flag === 'over')[0]
       if (over)
         return (
-          t('One matching setup took ', '有一组满足其他条件的配置用时 ') +
+          t('One run met all other limits in ', '一条实测用时 ') +
           duration(over.run.time, lang) +
-          t('. Increase the time limit to include it.', '，可放宽用时上限。')
+          t('.', '，其他条件均符合。')
         )
       return t(
         'A gap in the data does not mean this GPU cannot run it.',

@@ -1,25 +1,73 @@
 import { createContext } from 'preact'
 import type { ComponentChildren } from 'preact'
-import { useContext, useEffect, useRef, useState } from 'preact/hooks'
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { say, publicSite } from './core.ts'
 import type { Lang } from './core.ts'
 
 // The web build resolves assets relative to the project root, including on a GitHub project subpath.
 // A single-file release instead embeds the graphics, styles, font, catalogue and application code.
-declare const __GPU_ART__: string
+declare const __FILM__: string
 declare const __MARK__: string
 export const offline = location.protocol === 'file:'
 export const assetRoot =
   document.querySelector<HTMLMetaElement>('meta[name="asset-root"]')?.content || './'
 export const home = offline ? publicSite : new URL(assetRoot, location.href).href
 export const icon = __MARK__ || home + 'icon.svg'
-export const graphic = __GPU_ART__ || home + 'gpu.svg'
+export const graphic = __FILM__ || home + 'film.webp'
 export const Language = createContext<Lang>('en')
 export function useText() {
   const lang = useContext(Language)
   return { lang, t: (a: string, b: string) => say(lang, a, b) }
 }
+const appearanceKey = 'renderslip:theme'
+const systemTheme = matchMedia('(prefers-color-scheme: dark)')
+
+function getAppearance() {
+  try {
+    const value = localStorage.getItem(appearanceKey)
+    if (value === 'dark' || value === 'light') return value
+  } catch {
+    // File URLs and private windows can limit storage access.
+  }
+  return undefined
+}
+
+export function Appearance() {
+  const { t } = useText()
+  const [choice, setChoice] = useState(getAppearance)
+  const [systemDark, setSystemDark] = useState(systemTheme.matches)
+  const dark = choice === 'dark' || (!choice && systemDark)
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', dark ? '#0b1222' : '#f4f7fd')
+  }, [dark])
+  useEffect(() => {
+    const update = () => setSystemDark(systemTheme.matches)
+    systemTheme.addEventListener('change', update)
+    return () => systemTheme.removeEventListener('change', update)
+  }, [])
+  const label = dark ? t('Use light theme', '切换到浅色') : t('Use dark theme', '切换到深色')
+  function switchTheme() {
+    const next = dark ? 'light' : 'dark'
+    setChoice(next)
+    try {
+      localStorage.setItem(appearanceKey, next)
+    } catch {
+      // Keep the selection in memory for this tab.
+    }
+  }
+  return (
+    <button class="icon-btn theme" onClick={switchTheme} aria-label={label} title={label}>
+      <I name={dark ? 'sun' : 'moon'} size={19} />
+    </button>
+  )
+}
+
 const paths = {
+  moon: 'M20.7 14.3A9.2 9.2 0 0 1 9.7 3.2a9 9 0 1 0 11 11.1Z',
+  sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19',
   plus: 'M12 5v14M5 12h14',
   chevron: 'm6 9 6 6 6-6',
   right: 'm9 5 7 7-7 7',
