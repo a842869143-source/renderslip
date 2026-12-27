@@ -38,6 +38,7 @@ import type { Draft } from './receipt.ts'
 import { asImage, card, saveBlob, saveCard, badge as badgeFor } from './art.ts'
 import { comparisonURL, caseFor } from './comparisons.ts'
 import type { Pair } from './comparisons.ts'
+import { PairTiming, TimeRuler } from './timing.tsx'
 import { pairCard } from './pairart.ts'
 import { Copy, home, icon, I, Out, useText } from './ui.tsx'
 
@@ -146,7 +147,7 @@ export function Criteria({ r }: { r: Run }) {
     </dl>
   )
 }
-export function Detail({ r, open }: { r: Run; open: Open }) {
+export function Detail({ r, open, budget }: { r: Run; open: Open; budget: number }) {
   const { lang, t } = useText()
   const example = workflowLink(r)
   const reproduction = [
@@ -181,6 +182,9 @@ export function Detail({ r, open }: { r: Run; open: Open }) {
           {timeLabel(r, lang)}
         </strong>
       </div>
+      {r.outcome === 'ok' && !!r.time && budget > 0 && (
+        <TimeRuler seconds={r.time} minutes={budget} />
+      )}
       <p class="paragraph">{pick(lang, notes[r.note])}</p>
       <div class="actions">
         <button class="btn primary" onClick={() => open({ type: 'share', run: r })}>
@@ -517,6 +521,7 @@ export function Compare({ pair, open }: { pair: [Run, Run]; open: Open }) {
   return (
     <div class="modal-body">
       {example && <h3>{pick(lang, example.title)}</h3>}
+      <PairTiming pair={pair} />
       <p class="notice">
         <I name="info" />
         {example ? pick(lang, example.note) : message}
@@ -549,7 +554,12 @@ export function Compare({ pair, open }: { pair: [Run, Run]; open: Open }) {
                 <button class="text-btn" onClick={() => open({ type: 'detail', run: r })}>
                   {r.id}
                 </button>
-                <strong>{timeLabel(r, lang)}</strong>
+                {r.sample && (
+                  <Out cls="matrix-sample" href={refLink(r, r.sample)}>
+                    <I name="play" size={13} />
+                    {t('Sample', '样片')}
+                  </Out>
+                )}
               </th>
             ))}
           </tr>

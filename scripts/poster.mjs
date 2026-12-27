@@ -18,7 +18,7 @@ const sample = process.argv.includes('--preview')
 const mark = await readFile(new URL('public/icon.svg', project), 'utf8')
 const toDataURL = async (path, mime) =>
   'data:' + mime + ';base64,' + (await readFile(new URL(path, project))).toString('base64')
-const scene = await toDataURL('public/film.webp', 'image/webp')
+const scene = await toDataURL('public/expedition.webp', 'image/webp')
 const font = await toDataURL(
   'node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2',
   'font/woff2',
@@ -41,19 +41,16 @@ function layout(lang, theme, variant) {
   const stub = [a, b]
     .map(
       (r) =>
-        `<div class="reading"><label>${r.steps} ${t('steps', '步')}</label><strong>${clock(r)}</strong></div>`,
+        `<div class="reading"><label>${r.steps} ${t('steps', '步')}</label><strong>${clock(r)}</strong><div class="meter"><i style="width:${(r.time / Math.max(a.time, b.time)) * 100}%"></i></div></div>`,
     )
     .join('')
-  const tagline = t(
-    'How fast can your GPU<br>render <em>AI video?</em>',
-    '你的显卡生成 <em>AI 视频</em><br>要等多久？',
-  )
+  const tagline = t('How long to render<br>10s of AI video?', '生成 10 秒 AI 视频<br>要等多久？')
   const action = t('Find a workflow', '按显卡查用时')
   return `<!DOCTYPE html><html lang="${lang}" class="${theme} ${variant}">
     <meta charset="utf-8">
     <style>@font-face { font-family: Manrope; font-weight: 200 800;src:url('${font}') }${css}</style>
     <main>
-      <img class="film" src="${scene}" alt="">
+      <img class="scene" src="${scene}" alt="">
       <article>
         <h1>${mark}RenderSlip</h1>
         <p>${tagline}</p>
@@ -62,10 +59,9 @@ function layout(lang, theme, variant) {
       <aside>
         <section>
           <header><svg viewBox="0 0 24 24" width="19" height="19" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke="currentColor"><rect x="5" y="5" height="14" width="14" rx="2"/><rect x="9" y="9" height="6" width="6" rx=".6"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>${gpu} <span>${memory} GB</span></header>
-          <div class="readings">${stub}</div>
           <footer>${familyTitle(a)} <i></i> ${a.clip}${t('s', ' 秒')} <i></i> ${a.width} × ${a.height}</footer>
         </section>
-        <div class="stub"><span></span></div>
+        <div class="readings">${stub}</div>
       </aside>
     </main>`
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks'
 import {
   alternatives,
   authorOf,
+  basisNames,
   clipLabel,
   duration,
   familyTitle,
@@ -23,6 +24,7 @@ import {
 } from './core.ts'
 import type { Run, Filters, Sort, Scored } from './core.ts'
 import { I, Out, useText } from './ui.tsx'
+import { TimeRuler } from './timing.tsx'
 import { Hardware } from './detail.tsx'
 import type { Open } from './detail.tsx'
 import { fromRun } from './receipt.ts'
@@ -91,7 +93,10 @@ export function Heading({
             count + (count === 1 ? ' run meets' : ' runs meet') + ' your targets',
             count + ' 条实测符合目标',
           )
-        : t(count + ' timed completions', count + ' 条有计时的成功记录')
+        : t(
+            count + (count === 1 ? ' timed completion' : ' timed completions'),
+            count + ' 条有计时的成功记录',
+          )
       : items.length
         ? t('No confirmed match', '暂未找到达标实测')
         : t('No records for these filters', '当前筛选下没有记录')
@@ -104,7 +109,7 @@ export function Heading({
     if (!items.length)
       return t('Try another model or clear the filters.', '可以更换模型或清除附加筛选。')
     if (!positive) {
-      const over = items.filter((s) => s.flags.length === 1 && s.flag === 'over')[0]
+      const over = items.find((s) => s.flags.length === 1 && s.flag === 'over')
       if (over)
         return (
           t('One run met all other limits in ', '一条实测用时 ') +
@@ -121,23 +126,22 @@ export function Heading({
         'These results span different machines. Select a GPU for a closer match.',
         '结果可能来自不同机器，选择具体显卡可以缩小范围。',
       )
-    const parts = [
-      gpus[f.gpu][0],
-      ...(f.clip ? [t('at least ', '至少 ') + f.clip + t('s of video', ' 秒成片')] : []),
-      ...(f.budget ? [t('within ', '最多 ') + f.budget + t(' min', ' 分钟')] : []),
-    ]
-    return parts.join('  ·  ')
+    return ''
   }
+  const helper = headline()
   return (
     <div class="outcome-heading" aria-live="polite" aria-atomic="true">
-      <div class={'verdict-icon ' + (!positive ? 'dim' : '')}>
-        {lib ? <I name="list" size={22} /> : <I name={positive ? 'check' : 'search'} size={23} />}
-      </div>
-      <div>
-        <h2 id="results-title">{title}</h2>
-        <p>{headline()}</p>
-      </div>
+      <h2 id="results-title">{title}</h2>
+      {helper && <p>{helper}</p>}
     </div>
+  )
+}
+
+function Measure({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\d+(?:\.\d+)?)/).map((part, i) => (i % 2 ? part : <span key={i}>{part}</span>))}
+    </>
   )
 }
 
@@ -157,11 +161,8 @@ export function Slip({
   const { t, lang } = useText(),
     r = selected.run
   const status = selected.flag,
-    ok = r.outcome === 'ok',
-    warn = !ok ? 'red' : status === 'fit' ? 'green' : ''
+    ok = r.outcome === 'ok'
   const openDetails = () => open({ type: 'detail', run: r })
-  const budget = filters.budget * 60
-  const delta = r.time === undefined || !budget ? 0 : budget - r.time
   const mark =
     ok && r.time
       ? r.basis === 'mean'
@@ -185,7 +186,7 @@ export function Slip({
     <aside class="ticket" aria-label={t('Selected result', '选中的实测结果')}>
       <div class="ticket-band">
         <div>
-          <I name="film" size={21} />
+          <I name="ticket" size={20} />
           {t('Run slip', '实测小票')}
         </div>
         <button class="tiny" onClick={() => open({ type: 'share', run: r })}>
@@ -200,23 +201,23 @@ export function Slip({
         <div class="pair-stats">
           <div>
             <span>{mark}</span>
-            <strong class={warn}>{timeLabel(r, lang)}</strong>
+            {ok && r.time ? (
+              <strong>
+                <Measure text={timeLabel(r, lang)} />
+              </strong>
+            ) : (
+              <strong class={ok ? 'untimed' : 'red'}>{timeLabel(r, lang)}</strong>
+            )}
           </div>
           <div>
             <span>{ok ? t('Clip length', '成片时长') : t('Target clip', '目标时长')}</span>
-            <strong>{clipLabel(r, lang)}</strong>
+            <strong>
+              <Measure text={clipLabel(r, lang)} />
+            </strong>
           </div>
         </div>
-        {delta !== 0 && (
-          <div class={'budget ' + (delta < 0 ? 'late' : '')}>
-            <div class="track">
-              <span style={{ width: Math.min(100, ((r.time || 0) * 100) / budget) + '%' }} />
-            </div>
-            <p>
-              {delta < 0 ? t('Over budget by ', '超出预算 ') : t('Under budget by ', '比预算少用 ')}
-              <b>{duration(Math.abs(delta), lang)}</b>
-            </p>
-          </div>
+        {ok && !!r.time && filters.budget > 0 && (
+          <TimeRuler seconds={r.time} minutes={filters.budget} />
         )}
         {!ok && <p class="incident">{pick(lang, notes[r.note])}</p>}
         {selected.flags.includes('unknown') && (
@@ -259,11 +260,11 @@ export function Slip({
           )}
         </div>
       </div>
-      <div class="tear" aria-hidden="true" />
       <div class="ticket-foot">
         <div class="ticket-ctas">
           <button class="btn primary" onClick={openDetails}>
             {t('View settings', '查看参数')}
+            <I name="right" size={14} />
           </button>
           <button class="btn" onClick={() => open({ type: 'share', run: r })}>
             <I name="download" size={16} />
@@ -325,14 +326,19 @@ export function Table({
   useEffect(() => {
     setLimit(12)
   }, [items, category])
+  const limits = !!(f.clip || f.ram || f.budget)
   const tabs: [Category, string][] = [
     ['all', t('All', '全部')],
-    ['fit', t('Matched', '达标')],
-    ['other', t('Other', '其他')],
+    ['fit', limits ? t('Matched', '达标') : t('Timed', '已计时')],
+    ['other', limits ? t('Other', '其他') : t('Untimed', '未计时')],
     ['failed', t('Failed', '失败')],
   ]
   const multiple = f.gpu === 'all' || f.gpu.startsWith('vram-')
-  const visible = rows.slice(0, limit)
+  // Opening a shared selection should also reveal it below the first page.
+  const shown = Math.max(limit, selected ? rows.indexOf(selected) + 1 : 0)
+  const visible = rows.slice(0, shown)
+  // The scale stays fixed as the list expands and tabs change.
+  const longest = Math.max(0, ...items.map(({ run: r }) => (r.outcome === 'ok' ? (r.time ?? 0) : 0)))
   return (
     <div class="results-body">
       <div class="results-tools">
@@ -353,7 +359,7 @@ export function Table({
             )
           })}
         </div>
-        <label class="sort">
+        <label class="sort" title={t('Sort results', '结果排序')}>
           <I name="sort" size={16} />
           <select
             value={sort}
@@ -384,7 +390,13 @@ export function Table({
           const active = selected?.run.id === r.id,
             aModel = familyTitle(r),
             failed = r.outcome !== 'ok'
-          const label = failed ? timeLabel(r, lang) : pick(lang, flagNames[flag])
+          const label = failed
+            ? timeLabel(r, lang)
+            : !limits && flag === 'fit'
+              ? t('Completed', '已完成')
+              : !limits && flag === 'unknown'
+                ? t('Untimed', '无计时')
+                : pick(lang, flagNames[flag])
           const on = marked.includes(r)
           const stepLabel = r.steps
             ? r.steps + t(r.steps === 1 ? ' step' : ' steps', ' 步')
@@ -431,26 +443,51 @@ export function Table({
                   <small>{sizeOf(r)}</small>
                 </span>
                 <span class="wall">
-                  <b>{failed ? unknown : timeLabel(r, lang)}</b>
-                  <small>
-                    {r.basis === 'mean'
-                      ? t('Mean of ', '样本 ') + r.repeats
-                      : !failed && r.time
-                        ? duration(r.time, lang, true)
-                        : failed && r.spent
-                          ? duration(r.spent, lang) + t(' to stop', ' 后停止')
-                          : r.time === undefined && r.outcome === 'ok'
-                            ? t('No timing', '用时缺失')
-                            : r.outcome === 'invalid'
-                              ? t('Unusable', '不可用')
-                              : t('No output', '未成片')}
-                  </small>
+                  <b title={r.time ? duration(r.time, lang, true) : undefined}>
+                    {failed ? unknown : timeLabel(r, lang)}
+                  </b>
+                  {r.time && !failed && multiple ? (
+                    <small>{pick(lang, basisNames[r.basis])}</small>
+                  ) : r.time && !failed ? (
+                    <>
+                      <span class="runtime-bar" aria-hidden="true">
+                        <span style={{ width: (r.time / longest) * 100 + '%' }} />
+                      </span>
+                      <small class="sr-only">{duration(r.time, lang, true)}</small>
+                      {r.basis === 'mean' && <small>{t('Mean of ', '样本 ') + r.repeats}</small>}
+                    </>
+                  ) : (
+                    <small>
+                      {failed && r.spent
+                        ? duration(r.spent, lang) + t(' to stop', ' 后停止')
+                        : !failed
+                          ? t('Clip finished', '已成片')
+                          : r.outcome === 'invalid'
+                            ? t('Unusable', '不可用')
+                            : t('No output', '未成片')}
+                    </small>
+                  )}
                 </span>
                 <span
                   class={'status ' + flag}
-                  title={flags.map((x) => pick(lang, flagNames[x])).join(', ')}
+                  title={limits ? flags.map((x) => pick(lang, flagNames[x])).join(', ') : label}
                 >
-                  {flag === 'fit' && <I name="check" size={14} />}
+                  <I
+                    name={
+                      flag === 'fit'
+                        ? 'done'
+                        : failed
+                          ? 'stop'
+                          : flag === 'over'
+                            ? 'clock'
+                            : flag === 'ram'
+                              ? 'ram'
+                              : flag === 'unknown'
+                                ? 'info'
+                                : 'minus'
+                    }
+                    size={15}
+                  />
                   {label}
                 </span>
                 <span class="row-more">
@@ -460,9 +497,9 @@ export function Table({
             </div>
           )
         })}
-        {limit < rows.length && (
-          <button class="load-more" onClick={() => setLimit(limit + 24)}>
-            {t('Show more', '查看更多')} ({rows.length - limit})<I name="chevron" size={15} />
+        {shown < rows.length && (
+          <button class="load-more" onClick={() => setLimit(shown + 24)}>
+            {t('Show more', '查看更多')} ({rows.length - shown})<I name="chevron" size={15} />
           </button>
         )}
       </div>
@@ -470,10 +507,15 @@ export function Table({
         <div class="results-note">
           <I name="info" size={16} />
           <span>
-            {t(
-              'Times come from public reports. Select two rows to compare settings.',
-              '耗时来自公开报告。勾选两条记录即可对比参数。',
-            )}
+            {multiple
+              ? t(
+                  'Timing methods can differ. Select two runs to compare the full settings.',
+                  '计时方式可能不同。勾选两条记录，查看具体参数差异。',
+                )
+              : t(
+                  'Bars show reported times on the same scale. Select two runs to compare settings.',
+                  '横条按相同比例显示实测用时。勾选两条记录即可对比参数。',
+                )}
           </span>
         </div>
       )}

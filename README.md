@@ -3,7 +3,7 @@
     <picture>
       <source media="(max-width: 660px)" srcset="docs/media/narrow-en-dark.webp">
       <source media="(prefers-color-scheme: dark)" srcset="docs/media/wide-en-dark.webp">
-      <img width="100%" alt="RenderSlip · How fast can your GPU render AI video? On a laptop RTX 4060, a 10.13s MiniMax H3 clip took 10m 51s at 4 steps and 46m 03s at 20 steps. Open the finder." src="docs/media/wide-en-light.webp">
+      <img width="100%" alt="RenderSlip · How long to render 10s of AI video? On a laptop RTX 4060, a 10.13s MiniMax H3 clip took 10m 51s at 4 steps and 46m 03s at 20 steps. Open the finder." src="docs/media/wide-en-light.webp">
     </picture>
   </a>
 </p>
@@ -34,9 +34,11 @@
 
 [Try this search](https://a842869143-source.github.io/renderslip/?gpu=4060l&ram=32&clip=10&budget=10&lang=en). Choose **Allow 11 min** to include the run above, or **Try 5.17s clips** to stay under ten minutes. Both choices come from measurements on the same GPU.
 
+Choose a run to see how much time was left or how far it went over budget. On a phone, tap the row for the same time scale. For a single GPU, the bars in the results list share a scale. Untimed and unfinished runs keep their reported status.
+
 ## Compare the settings behind a number
 
-Select any two runs and choose **Only differences**. In [this Wan 2.2 test](https://a842869143-source.github.io/renderslip/c/wan-fewer-steps/), four steps took **9m 56s longer** than eight. LoRA and guidance changed too, so the timings cannot isolate the effect of step count.
+Select any two runs, open **Compare** and check **Only differences**. In [this Wan 2.2 test](https://a842869143-source.github.io/renderslip/c/wan-fewer-steps/), four steps took **9m 56s longer** than eight. LoRA and guidance changed too, so the timings cannot isolate the effect of step count.
 
 [![Shareable comparison. Two Wan 2.2 workflows made 5.06s clips in 18m 55s and 28m 51s on an RTX 5090 Laptop.](docs/media/wan-en.png)](https://a842869143-source.github.io/renderslip/c/wan-fewer-steps/)
 
@@ -69,7 +71,7 @@ The [catalogue](data/README.md) covers **MiniMax H3 and derivatives, Wan 2.2, LT
 <summary>What counts as evidence?</summary>
 
 - A match means a source reported meeting the limits on that setup. RenderSlip indexes published results. It does not run the models, predict missing speeds or score video quality.
-- 140 records link to a workflow, script or guide and 68 link to sample output. Check the report before running a graph. The MiniMax H3 4-step example links to a template that defaults to 20 steps. The mountain filmstrip is an illustration. Sample links go to the original authors.
+- 140 records link to a workflow, script or guide and 68 link to sample output. Check the report before running a graph. The MiniMax H3 4-step example links to a template that defaults to 20 steps. The mountain panorama is AI-generated cover art. Sample links go to the original authors.
 - The catalogue includes individual attempts and aggregates. One report accounts for 70 records. The sample cannot establish a success rate. We have not independently reproduced the entire catalogue.
 - To measure executions, see [ComfyUI Benchmark](https://github.com/Comfy-Org/comfyui-benchmark). To check dependencies and memory estimates, see [comfy-preflight](https://github.com/wdfdsyhb/comfy-preflight).
 

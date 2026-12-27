@@ -18,10 +18,10 @@ import { knownHardware } from './receipt.ts'
 
 export function pairCard(pair: Pair, lang: Lang, url: string) {
   const t = (en: string, zh: string) => say(lang, en, zh)
-  const ink = '#172949',
-    muted = '#415a82',
-    blue = '#244add',
-    green = '#087558'
+  const ink = '#172126',
+    muted = '#51606a',
+    firstTone = '#bf410f',
+    secondTone = '#436571'
   const label = (
     x: number,
     y: number,
@@ -80,7 +80,7 @@ export function pairCard(pair: Pair, lang: Lang, url: string) {
   const side = pair
     .map((r, i) => {
       const x = i ? 487 : 87
-      const color = r.outcome !== 'ok' ? '#ae3421' : i ? green : blue
+      const color = r.outcome !== 'ok' ? '#ae3421' : i ? secondTone : firstTone
       const [name, mem] = knownHardware[r.gpu]
       const machine = name + (mem ? ' / ' + mem + ' GB' : '')
       const dims = [sizeOf(r), clipLabel(r, lang)].join('  ·  ')
@@ -107,7 +107,7 @@ export function pairCard(pair: Pair, lang: Lang, url: string) {
         label(x, 276, variantTitle(r) || r.engine, 21, 373, muted) +
         label(x, 342, measurement, 58, 370, color, true) +
         (longest && r.time
-          ? `<rect x="${x}" y="360" width="339" height="8" rx="4" fill="#e4ebf8"/><rect x="${x}" y="360" width="${(339 * r.time) / longest}" height="8" rx="4" fill="${color}"/>`
+          ? `<rect x="${x}" y="360" width="339" height="8" rx="4" fill="#edf0f2"/><rect x="${x}" y="360" width="${(339 * r.time) / longest}" height="8" rx="4" fill="${color}"/>`
           : '') +
         label(x, 409, dims, 24, 365, ink, true) +
         label(x, 447, settings, 22, 365, muted) +
@@ -138,11 +138,11 @@ export function pairCard(pair: Pair, lang: Lang, url: string) {
     ticketMark(110, 75) +
     label(146, 88, 'RenderSlip', 35, 246, 'white', true) +
     label(1110, 88, title, 30, 704, 'white', true, true) +
-    '<path stroke="#dbe2ef" stroke-width="2" d="M465 156v333"/><path stroke="#aebfde" stroke-width="2" stroke-dasharray="8 6" d="M866 118v400"/>' +
+    '<path stroke="#e3e7ea" stroke-width="2" d="M465 156v333"/><path stroke="#b3c2cb" stroke-width="2" stroke-dasharray="8 6" d="M866 118v400"/>' +
     side +
     qrSVG(url, 224, 896, 188) +
     label(1008, 446, t('Open comparison', '扫码查看对比'), 21, 216, ink, true, 'center') +
-    '<path d="M45 519H1155" stroke="#a7b6d8" stroke-width="2" stroke-dasharray="10 8"/>' +
+    '<path d="M45 519H1155" stroke="#c6cdd1" stroke-width="2" stroke-dasharray="10 8"/>' +
     '<path d="M45 504a15 15 0 0 1 0 30M1155 504a15 15 0 0 0 0 30" fill="' +
     backdrop +
     '"/>' +

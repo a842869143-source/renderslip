@@ -191,17 +191,17 @@ export function Controls({
               }}
             >
               <option value="all">{t('All GPUs', '全部显卡')}</option>
-              <optgroup label={t('By VRAM size', '按独立显存容量')}>
-                {vramSizes.map((v) => (
-                  <option value={'vram-' + v} key={v}>
-                    {v + ' GB ' + t('cards', '显卡')}
-                  </option>
-                ))}
-              </optgroup>
               <optgroup label={t('By device', '按设备型号')}>
                 {devices.map((id) => (
                   <option key={id} value={id}>
                     {gpus[id][0]} · {vramOf(id, lang)}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label={t('By VRAM size', '按独立显存容量')}>
+                {vramSizes.map((v) => (
+                  <option value={'vram-' + v} key={v}>
+                    {v + ' GB ' + t('cards', '显卡')}
                   </option>
                 ))}
               </optgroup>
@@ -210,10 +210,10 @@ export function Controls({
             <I name="chevron" size={17} />
           </div>
         </div>
-        {numeric('ram', t('Max host RAM', '主存上限'), 'ram', 'GB', ramClasses, 4096)}
+        {numeric('ram', t('Max RAM', '内存上限'), 'ram', 'GB', ramClasses, 4096)}
         {numeric(
           'clip',
-          t('Min. clip length', '成片至少'),
+          t('Min. length', '最短成片'),
           'film',
           t('sec', '秒'),
           [2, 3, 5, 6, 8, 10, 12, 15, 20, 30, 60],
@@ -221,7 +221,7 @@ export function Controls({
         )}
         {numeric(
           'budget',
-          t('Time budget', '最多等候'),
+          t('Time budget', '时间预算'),
           'clock',
           t('min', '分钟'),
           [1, 2, 5, 7, 10, 15, 20, 30, 45, 60, 120],
@@ -285,15 +285,13 @@ export function Controls({
       </div>
       <div class="preset-row">
         <div class="presets">
-          <span>{t('Try', '试试')}</span>
+          <span>{t('Presets', '常用配置')}</span>
           {presets.map(([id, p]) => (
             <button
-              class={
-                'preset ' +
-                (Object.keys(p).every((k) => f[k as keyof Filters] === p[k as keyof Filters])
-                  ? 'on'
-                  : '')
-              }
+              aria-pressed={Object.keys(p).every(
+                (k) => f[k as keyof Filters] === p[k as keyof Filters],
+              )}
+              class="preset"
               key={id}
               onClick={() => {
                 setManual('')
@@ -307,11 +305,17 @@ export function Controls({
           ))}
         </div>
         <div class="query-tools">
-          <button class="text-btn muted" onClick={reset}>
+          <button class="text-btn muted" title={t('Reset', '重置')} onClick={reset}>
             <I name="reset" size={15} />
             {t('Reset', '重置')}
           </button>
-          <Copy cls="text-btn" value={url} label={t('Share search', '分享查询')} glyph="chain" />
+          <Copy
+            cls="text-btn"
+            value={url}
+            title={t('Copy search link', '复制查询链接')}
+            label={t('Share search', '分享查询')}
+            glyph="chain"
+          />
         </div>
       </div>
     </section>

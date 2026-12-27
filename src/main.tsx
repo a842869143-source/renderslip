@@ -29,6 +29,7 @@ import type { Lang, Run, Sort, Filters } from './core.ts'
 import { Appearance, Dialog, graphic, home, I, Language, offline, Out, useText } from './ui.tsx'
 import { Compare, Detail, ReceiptMark, Share, compareLink } from './detail.tsx'
 import type { Modal } from './detail.tsx'
+import { PairTiming } from './timing.tsx'
 import { AddRun, Request } from './create.tsx'
 import { Controls } from './filters.tsx'
 import { Fallbacks, Heading, Table, Slip, subset } from './results.tsx'
@@ -169,6 +170,12 @@ function Method() {
           '既有单次记录，也有汇总结果。优先收录设置清楚的公开报告，覆盖不均，条目数不能用来估算成功率。完整方法和许可请看各条原始证据。',
         )}
       </p>
+      <p>
+        {t(
+          'The header is AI-generated artwork. Open Sample on a record to see the author’s output.',
+          '页首风景图为 AI 生成的项目封面。想看实际成片，可以打开记录中的「样片」查看原作者的输出。',
+        )}
+      </p>
       <h3>{t('Sharing & data', '分享与数据')}</h3>
       <p>
         {t(
@@ -213,11 +220,13 @@ function Method() {
     </div>
   )
 }
-function Film({
+function FinderCover({
+  about,
   first,
   second,
   compare,
 }: {
+  about: () => void
   first?: Run
   second?: Run
   compare: (pair: [Run, Run]) => void
@@ -247,30 +256,48 @@ function Film({
       ? [first, second]
       : undefined
   return (
-    <div class="film">
-      <img class="hero-image" src={graphic} alt="" width="1536" height="1024" />
-      {pair && (
-        <button
-          class="mini-slip"
-          title={t('Compare these settings', '对比这两条记录')}
-          onClick={() => compare(pair)}
-        >
-          <span class="mini-head">
-            {gpus[pair[0].gpu][0]} <I name="right" size={16} />
-          </span>
-          <span class="mini-body">
-            {pair.map((r) => (
-              <span key={r.id}>
-                <span>
-                  {r.steps}
-                  {t(' steps', ' 步')}
-                </span>
-                <strong>{timeLabel(r, lang)}</strong>
+    <div class="wrap hero">
+      <div class="hero-copy">
+        <h1>{t('Can my GPU render it?', 'AI 视频工作流实测')}</h1>
+        <p>
+          {t(
+            'Find a tested AI video workflow for your GPU and time budget.',
+            '选好显卡和时间预算，看看哪些工作流跑得动。',
+          )}
+        </p>
+        <div class="cover-actions">
+          <button class="hero-meta" onClick={about}>
+            <I name="database" size={15} />
+            {t(runs.length + ' AI video runs', runs.length + ' 条公开实测')}
+            <span aria-hidden="true" />
+            <I name="chip" size={16} />
+            {t(devices.length + ' GPU setups', devices.length + ' 种显卡配置')}
+            <I name="info" size={14} />
+          </button>
+          {pair && (
+            <button
+              class="mini-slip"
+              onClick={() => compare(pair)}
+              title={pair
+                .map((r) => r.steps + t(' steps in ', ' 步用时 ') + timeLabel(r, lang))
+                .join(' / ')}
+            >
+              <I name="compare" size={16} />
+              <span>
+                {t('Compare ', '对比 ')}
+                {pair[0].steps}
+                {t(' vs ', ' 步与 ')}
+                {pair[1].steps}
+                {t(' steps', ' 步')}
               </span>
-            ))}
-          </span>
-        </button>
-      )}
+              <span class="sr-only">
+                {gpus[pair[0].gpu][0]} {timeLabel(pair[0], lang)} / {timeLabel(pair[1], lang)}
+              </span>
+              <I name="right" size={14} />
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   )
 }
@@ -307,6 +334,7 @@ function App({ state, set }: { state: Route; set: (next: Route) => void }) {
       : runs
     return search(filters, sort, filtered)
   }, [filters, keyword, sort])
+  const hasMatch = items.some((row) => row.flag === 'fit')
   const active = subset(items, category)
   const selected = active.find((s) => s.run.id === state.selected) || active[0]
   const alt =
@@ -354,7 +382,17 @@ function App({ state, set }: { state: Route; set: (next: Route) => void }) {
   const compare = (pair: [Run, Run]) => open({ type: 'compare', pair })
   return (
     <>
-      <header class="mast">
+      <header class={'mast' + (library ? ' catalog-mast' : '')}>
+        <div class="panorama">
+          <img
+            class="hero-image"
+            src={graphic}
+            alt=""
+            width="2172"
+            height="724"
+            fetchPriority="high"
+          />
+        </div>
         <div class="wrap mast-inner">
           <button
             class="brand"
@@ -365,79 +403,66 @@ function App({ state, set }: { state: Route; set: (next: Route) => void }) {
           </button>
           <nav aria-label={t('Navigation', '主导航')}>
             <button aria-current={!library ? 'page' : undefined} onClick={() => navigate(false)}>
+              <I name="chip" size={17} />
               {t('GPU finder', '查配置')}
             </button>
             <button aria-current={library ? 'page' : undefined} onClick={() => navigate(true)}>
+              <I name="stack" size={17} />
               {t('All runs', '实测库')}
             </button>
-            <button onClick={() => open({ type: 'about' })}>{t('How it works', '收录规则')}</button>
+            <button onClick={() => open({ type: 'about' })}>
+              <I name="book" size={17} />
+              {t('How it works', '收录规则')}
+            </button>
           </nav>
           <div class="top-actions">
-            <Appearance />
             <button
               class="language icon-btn"
               onClick={() => change({ lang: lang === 'en' ? 'zh' : 'en' })}
               aria-label={t('切换到中文', 'EN · Switch to English')}
             >
-              <I name="language" size={19} />
+              <I name="language" size={17} />
               {t('中文', 'EN')}
             </button>
             <Out cls="git" href={repoURL} arrow={false}>
               <I name="git" size={21} />
-              <span>GitHub</span>
+              <span class="sr-only">GitHub</span>
             </Out>
+            <Appearance />
             <button class="btn primary new-run" onClick={() => open({ type: 'create' })}>
               <I name="plus" size={18} />
-              {t('Add a run', '记录实测')}
+              <span>{t('Add a run', '记录实测')}</span>
             </button>
           </div>
         </div>
-      </header>
-      <main class="wrap">
-        <div class={'hero ' + (library ? 'compact' : '')}>
-          <div>
-            <h1>
-              {library ? (
-                t('All video benchmarks', '视频工作流实测库')
-              ) : (
-                <>
-                  {t('Can my GPU ', '我的显卡')}
-                  <span>{t('render it?', '能跑吗？')}</span>
-                </>
-              )}
-            </h1>
+        {library ? (
+          <div class="wrap library-heading">
+            <h1>{t('All video benchmarks', '视频工作流实测库')}</h1>
             <p>
-              {library
-                ? t(
-                    'Browse ' +
-                      runs.length +
-                      ' records from ' +
-                      Object.keys(sources).length +
-                      ' public reports. Find specific settings, failures and timing differences.',
-                    '从 ' +
-                      Object.keys(sources).length +
-                      ' 份公开报告的 ' +
-                      runs.length +
-                      ' 条记录中查找具体参数、失败案例和耗时差异。',
-                  )
-                : t(
-                    'Find an AI video workflow that fits your GPU and time budget.',
-                    '按显卡和时间预算，找有实测记录的 AI 视频工作流。',
-                  )}
+              {t(
+                'Explore ' +
+                  runs.length +
+                  ' runs from ' +
+                  Object.keys(sources).length +
+                  ' public reports, including unsuccessful attempts.',
+                '收录 ' +
+                  Object.keys(sources).length +
+                  ' 份公开报告中的 ' +
+                  runs.length +
+                  ' 条实测，包含未出片的记录。',
+              )}
             </p>
-            {!library && (
-              <button class="hero-meta" onClick={() => open({ type: 'about' })}>
-                <span class="source-dot" />
-                {t(
-                  runs.length + ' real-world records across ' + devices.length + ' GPU setups',
-                  runs.length + ' 条公开实测，覆盖 ' + devices.length + ' 种显卡配置',
-                )}{' '}
-                <I name="info" size={15} />
-              </button>
-            )}
           </div>
-          {!library && <Film first={selected?.run} second={alt?.run} compare={compare} />}
-        </div>
+        ) : (
+          <FinderCover
+            first={selected?.run}
+            second={alt?.run}
+            compare={compare}
+            about={() => open({ type: 'about' })}
+          />
+        )}
+      </header>
+      <main class={'wrap ' + (library ? 'library' : 'finder')}>
         <Controls
           key={library ? 'lib' : 'find'}
           f={filters}
@@ -449,9 +474,16 @@ function App({ state, set }: { state: Route; set: (next: Route) => void }) {
           searchText={(s) => change({ keyword: s, category: 'all', selected: undefined })}
         />
         <section class={'outcomes ' + (!selected ? 'empty' : '')} aria-labelledby="results-title">
-          <div class="results-main">
+          <div
+            class={
+              'results-main' +
+              (library || !hasMatch || filters.gpu === 'all' || filters.gpu.startsWith('vram-')
+                ? ' explained'
+                : '')
+            }
+          >
             <Heading lib={library} items={items} filters={filters} />
-            {!library && !items.some((row) => row.flag === 'fit') && (
+            {!library && !hasMatch && (
               <Fallbacks
                 f={filters}
                 apply={(filters, selected) => change({ filters, selected, category: 'all' })}
@@ -514,14 +546,12 @@ function App({ state, set }: { state: Route; set: (next: Route) => void }) {
             <div class="case-grid">
               {comparisons.map((c) => (
                 <button key={c.slug} onClick={() => compare(c.pair)}>
-                  <span>
+                  <span class="case-meta">
                     {familyTitle(c.pair[0])} · {gpus[c.pair[0].gpu][0]}
+                    <I name="forward" size={17} />
                   </span>
                   <b>{pick(lang, c.title)}</b>
-                  <strong>
-                    {timeLabel(c.pair[0], lang)} <span>/</span> {timeLabel(c.pair[1], lang)}
-                    <I name="right" size={17} />
-                  </strong>
+                  <PairTiming pair={c.pair} compact />
                 </button>
               ))}
             </div>
@@ -593,7 +623,7 @@ function App({ state, set }: { state: Route; set: (next: Route) => void }) {
           {modal.type === 'about' ? (
             <Method />
           ) : modal.type === 'detail' ? (
-            <Detail r={modal.run} open={open} />
+            <Detail r={modal.run} open={open} budget={filters.budget} />
           ) : modal.type === 'compare' ? (
             <Compare pair={modal.pair} open={open} />
           ) : modal.type === 'share' ? (

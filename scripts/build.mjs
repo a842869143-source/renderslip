@@ -38,7 +38,7 @@ const [font, mark, illustration, css, metadata, records] = await Promise.all(
   [
     fontPath,
     'public/icon.svg',
-    'public/film.webp',
+    'public/expedition.webp',
     'src/style.css',
     'data/catalog.json',
     'data/runs.json',
@@ -62,7 +62,7 @@ const js = async (single) => {
     legalComments: 'inline',
     write: false,
     define: {
-      __FILM__: JSON.stringify(single ? toURI('image/webp', illustration) : ''),
+      __BANNER__: JSON.stringify(single ? toURI('image/webp', illustration) : ''),
       __MARK__: JSON.stringify(single ? toURI('image/svg+xml', mark) : ''),
     },
   })
@@ -120,7 +120,10 @@ function page(r, single = '', c) {
       'app.css?v=' +
       buildHash +
       '">'
-  const image = single ? toURI('image/svg+xml', mark) : base + 'icon.svg'
+  const preload =
+    single || r || c ? '' : '<link rel="preload" as="image" href="' + base + 'expedition.webp">'
+  // A history change to /r/.../ must not re-resolve a page-relative favicon.
+  const image = toURI('image/svg+xml', mark)
   const dataHint = c
     ? '<p>' +
       escaped(c.note[0]) +
@@ -153,7 +156,7 @@ function page(r, single = '', c) {
     '"><meta name="referrer" content="no-referrer">' +
     '<meta name="asset-root" content="' +
     base +
-    '"><meta name="theme-color" content="#f4f7fd">' +
+    '"><meta name="theme-color" content="#f7f8f9">' +
     '<title>' +
     escaped(title) +
     '</title><meta name="description" content="' +
@@ -176,6 +179,7 @@ function page(r, single = '', c) {
     preview +
     '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' +
     '<meta name="twitter:card" content="summary_large_image">' +
+    preload +
     styleCode +
     '</head><body>' +
     '<div id="app"><noscript><main class="wrap"><h1>' +
@@ -202,7 +206,7 @@ await Promise.all([
   write('app.css', style),
   write('app.js', app),
   write('manrope.woff2', font),
-  write('film.webp', illustration),
+  write('expedition.webp', illustration),
   write('icon.svg', mark),
   write('licenses.txt', notices),
   write('data/catalog.json', metadata),

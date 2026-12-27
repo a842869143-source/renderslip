@@ -1,6 +1,6 @@
 {
   "name": "renderslip",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Find a measured AI video workflow for your GPU and time budget. Share a run with the evidence attached.",
   "private": true,
   "type": "module",

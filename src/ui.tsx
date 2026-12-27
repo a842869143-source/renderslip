@@ -6,14 +6,14 @@ import type { Lang } from './core.ts'
 
 // The web build resolves assets relative to the project root, including on a GitHub project subpath.
 // A single-file release instead embeds the graphics, styles, font, catalogue and application code.
-declare const __FILM__: string
+declare const __BANNER__: string
 declare const __MARK__: string
 export const offline = location.protocol === 'file:'
 export const assetRoot =
   document.querySelector<HTMLMetaElement>('meta[name="asset-root"]')?.content || './'
 export const home = offline ? publicSite : new URL(assetRoot, location.href).href
 export const icon = __MARK__ || home + 'icon.svg'
-export const graphic = __FILM__ || home + 'film.webp'
+export const graphic = __BANNER__ || home + 'expedition.webp'
 export const Language = createContext<Lang>('en')
 export function useText() {
   const lang = useContext(Language)
@@ -41,7 +41,7 @@ export function Appearance() {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', dark ? '#0b1222' : '#f4f7fd')
+      ?.setAttribute('content', dark ? '#131517' : '#f7f8f9')
   }, [dark])
   useEffect(() => {
     const update = () => setSystemDark(systemTheme.matches)
@@ -66,6 +66,12 @@ export function Appearance() {
 }
 
 const paths = {
+  stack: 'm12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5',
+  database: 'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0Zm0 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0',
+  ticket: 'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM15 5v2m0 4v2m0 4v2',
+  minus: 'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9Zm-13 0h8',
+  stop: 'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9ZM9 9l6 6m0-6-6 6',
+  forward: 'M4 12h16m-6-6 6 6-6 6',
   moon: 'M20.7 14.3A9.2 9.2 0 0 1 9.7 3.2a9 9 0 1 0 11 11.1Z',
   sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19',
   plus: 'M12 5v14M5 12h14',
@@ -113,7 +119,7 @@ export function I({ name, size = 18 }: { name: Glyph; size?: number }) {
       viewBox="0 0 24 24"
       fill={name === 'git' ? 'currentColor' : 'none'}
       stroke="currentColor"
-      stroke-width={name === 'git' ? 0.7 : 1.85}
+      stroke-width={name === 'git' ? 0.7 : 1.7}
       stroke-linecap="round"
       stroke-linejoin="round"
     >

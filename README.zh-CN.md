@@ -3,7 +3,7 @@
     <picture>
       <source media="(max-width: 660px)" srcset="docs/media/narrow-zh-dark.webp">
       <source media="(prefers-color-scheme: dark)" srcset="docs/media/wide-zh-dark.webp">
-      <img width="100%" alt="RenderSlip 渲染小票 · 你的显卡生成 AI 视频要等多久？RTX 4060 Laptop 8 GB 生成 10.13 秒 MiniMax H3 视频，4 步用时 10 分 51 秒，20 步用时 46 分 03 秒。点击查询。" src="docs/media/wide-zh-light.webp">
+      <img width="100%" alt="RenderSlip 渲染小票 · 生成 10 秒 AI 视频要等多久？RTX 4060 Laptop 8 GB 生成 10.13 秒 MiniMax H3 视频，4 步用时 10 分 51 秒，20 步用时 46 分 03 秒。点击查询。" src="docs/media/wide-zh-light.webp">
     </picture>
   </a>
 </p>
@@ -34,9 +34,11 @@
 
 打开[这次查询](https://a842869143-source.github.io/renderslip/?gpu=4060l&ram=32&clip=10&budget=10&lang=zh)，点“**等候上限改为 11 分钟**”就能看到达标记录。要赶在 10 分钟内完成，可以试试“**时长改为 5.17 秒**”。两种选择都有同一张卡的实测支持。
 
+选中记录后，小票上的时间尺会显示剩余或超出的时间。在手机上点开记录就能看到。选择具体显卡时，列表用同一比例显示各条实测的耗时。未计时和未完成的记录都保留原始状态。
+
 ## 同一张卡，为什么 4 步反而比 8 步慢？
 
-勾选两条记录，点“**只看差异**”。[这组 Wan 2.2 实测](https://a842869143-source.github.io/renderslip/c/wan-fewer-steps/?lang=zh)中，4 步方案多花了 **9 分 56 秒**。LoRA 和引导设置也变了，单看步数解释不了用时差异。
+勾选两条记录，点「对比」后可以选「**只看差异**」。[这组 Wan 2.2 实测](https://a842869143-source.github.io/renderslip/c/wan-fewer-steps/?lang=zh)中，4 步方案多花了 **9 分 56 秒**。LoRA 和引导设置也变了，单看步数解释不了用时差异。
 
 [![可扫码的分享小票，RTX 5090 Laptop 生成 5.06 秒 Wan 2.2 视频，分别用了 18 分 55 秒和 28 分 51 秒。](docs/media/wan-zh.png)](https://a842869143-source.github.io/renderslip/c/wan-fewer-steps/?lang=zh)
 
@@ -69,7 +71,7 @@
 <summary>如何判断一条实测是否适合参考？</summary>
 
 - 达标表示原作者在该配置上曾经跑完。本站不运行视频模型、不预测未测硬件的速度，也不对画质打分。
-- 140 条记录链接到工作流、脚本或教程，68 条链接到原作者的样片。复用前请核对参数，例如首页 4 步实测给出的工作流模板默认值是 20 步。页首的雪山胶片是品牌插画，实际效果请看各条记录中的样片。
+- 140 条记录链接到工作流、脚本或教程，68 条链接到原作者的样片。复用前请核对参数，例如首页 4 步实测给出的工作流模板默认值是 20 步。页首的山谷图是 AI 生成的项目封面，实际效果请看各条记录中的样片。
 - 收录内容包括单次实测和汇总数据，其中 70 条来自同一份报告。样本分布不均，不能据此推算成功率。我们核对了公开出处，没有在所有设备上独立复测。
 - 测量本机执行时间可用 [ComfyUI Benchmark](https://github.com/Comfy-Org/comfyui-benchmark)，检查依赖和显存估计可用 [comfy-preflight](https://github.com/wdfdsyhb/comfy-preflight)。
 

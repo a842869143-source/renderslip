@@ -42,9 +42,9 @@ async function capture(lang, colorScheme, mobile = false) {
     content: `
    html {scrollbar-width:none}
    body {overflow:hidden}
-   .hero {visibility:hidden}
+   .mast {visibility:hidden}
    .cursor {position:absolute;pointer-events:none;z-index:4;filter:drop-shadow(0 2px 3px #03112960)}
-   .pulse {position:absolute;z-index:3;pointer-events:none;border-radius:100%;background:#336bff3a;border:3px solid #4386ff}
+   .pulse {position:absolute;z-index:3;pointer-events:none;border-radius:100%;background:#fe642131;border:3px solid #fe682c}
    .fade {position:absolute;left:0;right:0;pointer-events:none;height:32px;z-index:2;background:linear-gradient(transparent,var(--sky) 95%);}
  `,
   })
@@ -58,7 +58,7 @@ async function capture(lang, colorScheme, mobile = false) {
     const cursor = document.createElement('div')
     cursor.className = 'cursor'
     cursor.innerHTML =
-      '<svg xmlns="http://www.w3.org/2000/svg" width="25" height="29" viewBox="0 0 25 29"><path d="M2 2 22 17l-9 1-5 8Z" fill="#091731" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>'
+      '<svg xmlns="http://www.w3.org/2000/svg" width="25" height="29" viewBox="0 0 25 29"><path d="M2 2 22 17l-9 1-5 8Z" fill="#1b252a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>'
     document.body.appendChild(cursor)
     const pulse = document.createElement('div')
     pulse.className = 'pulse'

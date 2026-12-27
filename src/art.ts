@@ -24,8 +24,8 @@ export const esc = (value: string) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&apos;')
-export const font = 'Arial, DejaVu Sans, Microsoft YaHei, PingFang SC, sans-serif'
-const ink = '#14274c'
+export const font = 'Arial, DejaVu Sans, PingFang SC, Noto Sans SC, Microsoft YaHei, sans-serif'
+const ink = '#1a2227'
 export function qrData(url: string) {
   const code = encode(url, { ecc: 'M', border: 4 })
   let path = ''
@@ -57,24 +57,24 @@ export const qrSVG = (url: string, side: number, x = 0, y = 0) => {
 }
 // A film frame and the same punched ticket used on the finder. All paths stay
 // outside the QR quiet zone, including when printed from the offline build.
-export const backdrop = '#101d39'
+export const backdrop = '#121a1e'
 export function filmFrame() {
   const holes = Array.from(
     { length: 38 },
-    (_, i) => '<rect x="' + (36 + i * 30) + '" y="11" rx="2.5" width="18" height="12"/>',
+    (_, i) => '<rect x="' + (36 + i * 30) + '" y="12" rx="2.5" width="18" height="10"/>',
   ).join('')
   return `<defs>
-    <linearGradient id="band" x2="1" y2="0.17"><stop stop-color="#2858fe"/><stop offset="1" stop-color="#1c3ab4"/></linearGradient>
+    <linearGradient id="band" x2="1" y2="0.17"><stop stop-color="#25333a"/><stop offset="1" stop-color="#374c55"/></linearGradient>
     <g id="holes">${holes}</g>
   </defs>
   <rect width="1200" height="630" fill="${backdrop}"/>
-  <g fill="#8397c3"><use href="#holes"/><use href="#holes" y="596"/></g>`
+  <g fill="#4d6068"><use href="#holes"/><use href="#holes" y="596"/></g>`
 }
 export function ticketMark(x: number, y: number) {
   return `<g transform="translate(${x} ${y}) rotate(-9) scale(1.34) translate(-20 -20)">
-    <path d="M3 9a5 5 0 0 1 5-5h24a5 5 0 0 1 5 5v7a4 4 0 0 0 0 8v7a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-7a4 4 0 0 0 0-8Z" fill="white"/>
-    <path d="M27 7v26" stroke="#5878e6" stroke-width="2" stroke-dasharray="2 4"/>
-    <path d="M13 13.8q0-1.5 1.3-.7L23 19q1.4 1 0 2l-8.7 5.9q-1.3.8-1.3-.7Z" fill="#214be1"/>
+    <path d="M3 9a5 5 0 0 1 5-5h24a5 5 0 0 1 5 5v7a4 4 0 0 0 0 8v7a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-7a4 4 0 0 0 0-8Z" fill="#f25f2b"/>
+    <path d="M27 7v26" stroke="#ffd9bc" stroke-width="2" stroke-dasharray="2 4"/>
+    <path d="M13 13.8q0-1.5 1.3-.7L23 19q1.4 1 0 2l-8.7 5.9q-1.3.8-1.3-.7Z" fill="#ffffff"/>
   </g>`
 }
 // The card is pure SVG for social previews. PNG export rasterizes exactly the preview the user sees.
@@ -84,7 +84,7 @@ export function card(r: Run, lang: Lang, url: string, personal = false) {
   const mem = v ? v + ' GB' : vramOf(r.gpu, lang)
   const time = timeLabel(r, lang),
     failed = r.outcome !== 'ok'
-  const tint = failed ? '#b73a27' : personal ? '#7343bc' : '#08785b'
+  const tint = failed ? '#af382f' : personal ? '#6d4679' : '#087456'
   const label = personal
     ? t('Self-reported · unreviewed', '个人自报 · 未审核')
     : t('Public report', '公开报告')
@@ -123,7 +123,7 @@ export function card(r: Run, lang: Lang, url: string, personal = false) {
   const dims = content
     .map(
       ([l, s], i) =>
-        text(104 + 201 * i, 410, l, 23, '#465c80', 400) +
+        text(104 + 201 * i, 410, l, 23, '#53616a', 400) +
         text(104 + 201 * i, 454, s, s.length > 13 ? 18 : s.length > 10 ? 23 : s.length > 8 ? 26 : 30),
     )
     .join('')
@@ -153,13 +153,13 @@ export function card(r: Run, lang: Lang, url: string, personal = false) {
     text(165, 103, 'RenderSlip', 38, 'white', 700) +
     text(1096, 101, label, 27, 'white', 600, 'end') +
     text(104, 194, name + '   /   ' + mem, name.length > 21 ? 33 : 39) +
-    text(104, 242, info, info.length > 40 ? 24 : 27, '#475e87', 400) +
+    text(104, 242, info, info.length > 40 ? 24 : 27, '#52606a', 400) +
     text(99, 326, time, time.length > 11 ? 62 : 77, tint, 700) +
-    text(104, 364, sub, sub.length > 56 ? 19 : 22, '#435779', 400) +
+    text(104, 364, sub, sub.length > 56 ? 19 : 22, '#505e67', 400) +
     dims +
     qrSVG(url, 242, 860, 181) +
     text(983, 454, t('Open this run', '扫码查看记录'), 21, ink, 600, 'middle') +
-    '<path d="M70 493h1060" stroke="#a1b3da" stroke-width="2" stroke-dasharray="10 8"/>' +
+    '<path d="M70 493h1060" stroke="#c5cdd1" stroke-width="2" stroke-dasharray="10 8"/>' +
     '<path d="M70 477a16 16 0 0 1 0 32m1060 0a16 16 0 0 1 0-32" fill="' +
     backdrop +
     '"/>' +
@@ -176,7 +176,7 @@ export function card(r: Run, lang: Lang, url: string, personal = false) {
       546,
       personal ? t('Not in the public dataset', '未进入公开数据集') : 'renderslip / ' + r.id,
       23,
-      '#51668e',
+      '#5c6870',
       400,
       'end',
     ) +
@@ -203,7 +203,7 @@ export function badge(r: Run) {
     esc(prefix + ' ' + suffix) +
     '"><rect width="100%" height="24" rx="5" fill="' +
     (ok ? '#08684f' : '#983620') +
-    '"/><path d="M5 0h81v24H5q-5 0-5-5V5q0-5 5-5" fill="#2445c8"/><g fill="white" font-size="12" font-family="' +
+    '"/><path d="M5 0h81v24H5q-5 0-5-5V5q0-5 5-5" fill="#1e2c32"/><g fill="white" font-size="12" font-family="' +
     font +
     '" text-anchor="middle"><text x="43" y="16">' +
     prefix +
