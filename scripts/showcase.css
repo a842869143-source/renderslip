@@ -1,0 +1,271 @@
+/* The masthead and the recorded product share one stage. The browser frame below
+   is the real offline app, including the measured bars and the mobile dialog. */
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+p {
+  margin: 0;
+}
+html {
+  font:
+    500 16px/1.4 Manrope,
+    'Microsoft YaHei',
+    sans-serif;
+  color: #17181a;
+}
+html.dark {
+  color: #fafaf9;
+}
+section {
+  position: relative;
+  isolation: isolate;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse 49% 55% at 83% 39%, #ff883f97, transparent),
+    linear-gradient(115deg, #f2f1ee 5%, #faf9f6 44%, #eceae9 82%, #dad8d5);
+}
+.dark section {
+  background:
+    radial-gradient(ellipse 54% 56% at 82% 36%, #ed620eac, transparent 71%),
+    linear-gradient(120deg, #16181b 8%, #202123 51%, #36373b);
+}
+article {
+  position: absolute;
+  left: 55px;
+  top: 32px;
+}
+h1 {
+  font-size: 78px;
+  letter-spacing: -0.053em;
+  font-weight: 800;
+  line-height: 1.15;
+  margin-left: -3px;
+}
+p {
+  font-size: 24px;
+  letter-spacing: -0.026em;
+  line-height: 1.2;
+  margin-top: 10px;
+  color: #444443;
+}
+.dark p {
+  color: #dcdbda;
+}
+:lang(zh) p {
+  letter-spacing: 0.012em;
+  font-size: 23px;
+}
+.art {
+  position: absolute;
+  top: -13px;
+  right: 47px;
+  width: 367px;
+  transform: rotate(-13deg);
+  filter: drop-shadow(0 15px 15px #96381125);
+}
+main {
+  position: absolute;
+  left: 37px;
+  right: 37px;
+  top: 216px;
+  bottom: 28px;
+  overflow: hidden;
+  border-radius: 15px;
+  box-shadow:
+    0 15px 40px #45301b31,
+    0 0 0 1px #55442212,
+    0 0 0 5px #ffffff5c;
+}
+.dark main {
+  box-shadow:
+    0 18px 40px #09070863,
+    0 0 0 1px #e3e3e320,
+    0 0 0 5px #f3f3f318;
+}
+iframe {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  border: none;
+}
+.rail {
+  position: absolute;
+  left: 56px;
+  top: 174px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  mask-image: linear-gradient(to right, #000 25%, transparent 98%);
+}
+.rail i {
+  height: 6px;
+  background: currentColor;
+  width: 1px;
+  opacity: 0.31;
+}
+.rail i:nth-child(5n + 1) {
+  height: 10px;
+}
+.rail i:nth-child(10n + 1) {
+  height: 14px;
+}
+.rail i:nth-child(-n + 13) {
+  color: #f3611d;
+  opacity: 1;
+}
+.rail i:nth-child(13) {
+  width: 2px;
+  height: 20px;
+}
+.mobile article {
+  left: 21px;
+  top: 20px;
+}
+.mobile h1 {
+  font-size: 41px;
+  margin-left: -2px;
+}
+.mobile p {
+  font-size: 17px;
+  margin-top: 10px;
+  line-height: 1.34;
+  letter-spacing: -0.018em;
+}
+.mobile:lang(zh) p {
+  font-size: 17px;
+  letter-spacing: 0.012em;
+}
+.mobile .art {
+  width: 167px;
+  top: 25px;
+  right: 7px;
+  transform: rotate(-10deg);
+}
+.mobile main {
+  top: 165px;
+  bottom: 14px;
+  left: 14px;
+  right: 14px;
+  border-radius: 12px;
+}
+.mobile .rail {
+  left: 21px;
+  gap: 5px;
+  top: 132px;
+  width: 192px;
+}
+.mobile .rail i {
+  flex: none;
+}
+.mobile .rail i:nth-child(n + 33) {
+  display: none;
+}
+.mobile .rail i:nth-child(13) {
+  height: 16px;
+}
+.mobile section {
+  border-radius: 15px;
+}
+.pointer,
+.tap {
+  position: absolute;
+  pointer-events: none;
+  display: none;
+  z-index: 1;
+}
+.pointer {
+  filter: drop-shadow(0 1px 2px #10151c50);
+}
+.tap {
+  border-radius: 100%;
+  border: 2px solid #ff6a28;
+  background: #ff752b3e;
+  transform: translate(-50%, -50%);
+}
+
+/* GitHub repository link card, kept clear of a 64 px edge crop. */
+.social section {
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse 43% 64% at 75% 85%, #ff883f97, transparent),
+    linear-gradient(115deg, #f2f1ee 5%, #faf9f6 45%, #eceae9 88%, #dad8d5);
+}
+.social.dark section {
+  background:
+    radial-gradient(ellipse 44% 65% at 79% 79%, #df580f87, transparent 75%),
+    linear-gradient(117deg, #141518 9%, #1b1c1e 48%, #333539 98%);
+}
+.social article {
+  left: 76px;
+  top: 162px;
+}
+.social h1 {
+  font-size: 109px;
+  line-height: 1.1;
+  letter-spacing: -0.057em;
+}
+.social p {
+  font-size: 32px;
+  line-height: 1.3;
+  margin-top: 20px;
+}
+.social:lang(zh) p {
+  letter-spacing: 0.008em;
+}
+.social .art {
+  width: 554px;
+  right: 44px;
+  top: 125px;
+  transform: rotate(-11deg);
+  filter: drop-shadow(0 24px 21px #6f260e33);
+}
+.social .rail {
+  left: 3px;
+  gap: 9px;
+  top: 225px;
+}
+.social .rail i {
+  width: 2px;
+  height: 10px;
+}
+.social .rail i:nth-child(5n + 1) {
+  height: 17px;
+}
+.social .rail i:nth-child(10n + 1) {
+  height: 22px;
+}
+.social .rail i:nth-child(13) {
+  height: 30px;
+  width: 3px;
+}
+.totals {
+  display: flex;
+  gap: 32px;
+  margin-top: 104px;
+  font-size: 23px;
+  align-items: center;
+  letter-spacing: -0.02em;
+}
+.totals b {
+  font-size: 28px;
+  font-weight: 770;
+  margin-right: 3px;
+}
+.totals span + span {
+  position: relative;
+}
+.totals span + span::before {
+  content: '';
+  position: absolute;
+  left: -17px;
+  top: 10px;
+  width: 1px;
+  height: 23px;
+  background: currentColor;
+  opacity: 0.35;
+}

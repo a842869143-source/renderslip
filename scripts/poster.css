@@ -63,35 +63,12 @@ p {
   line-height: 1.24;
   letter-spacing: -0.03em;
 }
-:lang(zh) p {
-  font-weight: 595;
-  letter-spacing: 0.005em;
-  line-height: 1.3;
-}
-.cta {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-weight: 600;
-  font-size: 14px;
-  position: absolute;
-  right: 25px;
-  top: 24px;
-  border: 1px solid #ffffff50;
-  background: #0b171dbd;
-  padding: 8px 13px;
-  border-radius: 9px;
-}
 aside {
   background: #1d262a;
   display: flex;
   align-items: center;
   padding: 0 40px;
   gap: 37px;
-}
-.light aside {
-  background: #f2f5f6;
-  color: #1a2126;
 }
 section {
   flex: 1;
@@ -164,18 +141,12 @@ small {
   font-weight: 545;
   margin-left: 1px;
 }
-.light :is(label, footer, header span) {
-  color: #47565e;
-}
 .meter {
   grid-column: 1/-1;
   overflow: hidden;
   height: 6px;
   background: #3b484e;
   border-radius: 4px;
-}
-.light .meter {
-  background: #d9e0e5;
 }
 .meter i {
   display: block;
@@ -185,71 +156,6 @@ small {
 }
 .reading:last-child .meter i {
   background: #91afbf;
-}
-.light .reading:last-child .meter i {
-  background: #607e8d;
-}
-.narrow main {
-  grid-template-rows: minmax(0, 1fr) 170px;
-}
-.narrow .scene,
-.narrow article:before {
-  height: calc(100% - 169px);
-  object-position: 68% 50%;
-}
-.narrow article:before {
-  background: linear-gradient(90deg, #071015d9, #0b151b79 48%, transparent 85%);
-}
-.narrow article {
-  padding: 0 22px;
-}
-.narrow h1 {
-  font-size: 24px;
-  gap: 6px;
-}
-.narrow h1 svg {
-  width: 29px;
-  height: 29px;
-}
-.narrow p {
-  font-size: 26px;
-  margin-top: 18px;
-}
-.narrow .cta {
-  position: static;
-  font-size: 13px;
-  gap: 6px;
-  background: transparent;
-  border: 0;
-  padding: 0;
-  margin-top: 22px;
-}
-.narrow aside {
-  flex-direction: column;
-  justify-content: center;
-  padding: 0 22px;
-  align-items: stretch;
-  gap: 14px;
-}
-.narrow section {
-  flex: none;
-}
-.narrow header {
-  font-size: 18px;
-}
-.narrow footer {
-  font-size: 14px;
-  margin-top: 6px;
-}
-.narrow .readings {
-  width: 100%;
-  gap: 20px;
-}
-.narrow strong {
-  font-size: 23px;
-}
-.narrow label {
-  font-size: 13px;
 }
 .cover main {
   border-radius: 0;
@@ -273,9 +179,6 @@ small {
 .cover p {
   font-size: 57px;
   margin-top: 34px;
-}
-.cover .cta {
-  display: none;
 }
 .cover aside {
   padding-inline: 56px;

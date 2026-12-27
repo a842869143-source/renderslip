@@ -1,59 +1,81 @@
 <p align="center">
+  <a href="https://a842869143-source.github.io/renderslip/?lang=en"><strong>Open app</strong></a> &ensp;·&ensp;
+  <a href="https://github.com/a842869143-source/renderslip/releases/latest/download/renderslip.html">Offline</a> &ensp;·&ensp;
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
   <a href="https://a842869143-source.github.io/renderslip/?lang=en">
     <picture>
-      <source media="(max-width: 660px)" srcset="docs/media/narrow-en-dark.webp">
-      <source media="(prefers-color-scheme: dark)" srcset="docs/media/wide-en-dark.webp">
-      <img width="100%" alt="RenderSlip · How long to render 10s of AI video? On a laptop RTX 4060, a 10.13s MiniMax H3 clip took 10m 51s at 4 steps and 46m 03s at 20 steps. Open the finder." src="docs/media/wide-en-light.webp">
-    </picture>
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://a842869143-source.github.io/renderslip/?lang=en"><b>Try it live</b></a> &ensp;·&ensp;
-  <a href="README.zh-CN.md">简体中文</a> &ensp;·&ensp;
-  <a href="https://github.com/a842869143-source/renderslip/releases/latest/download/renderslip.html">Offline HTML</a>
-</p>
-
-**RenderSlip** helps you pick an AI video workflow for your GPU and time budget. Search [161 published runs on 23 GPU setups](https://a842869143-source.github.io/renderslip/?view=all&lang=en), including failed attempts. No sign-up, API key or model download.
-
-## Ten seconds of video in ten minutes?
-
-**51 seconds over budget.** [YHK-AI](https://github.com/YHK-AI/MiniMax-H3-Benchmark/blob/7ba8d5cec1ae199d27d3a89c907cd937d96e3917/docs/BENCHMARK.md#L27-L33) used an 8 GB RTX 4060 Laptop to render a 10.13s clip at 1024 × 576. MiniMax H3 took **10m 51s** at 4 steps and **46m 03s** at 20. [Compare settings and samples](https://a842869143-source.github.io/renderslip/c/4060-laptop-10s/).
-
-<p align="center">
-  <a href="https://a842869143-source.github.io/renderslip/?gpu=4060l&amp;ram=32&amp;clip=10&amp;budget=10&amp;lang=en">
-    <picture>
-      <source media="(max-width: 660px) and (prefers-reduced-motion: reduce)" srcset="docs/media/demo-en-phone-still.webp">
-      <source media="(max-width: 660px)" srcset="docs/media/demo-en-phone.webp">
+      <source media="(max-width: 660px) and (prefers-reduced-motion: reduce), (min-width: 768px) and (max-width: 919px) and (prefers-reduced-motion: reduce)" srcset="docs/media/demo-en-phone-still.webp">
+      <source media="(max-width: 660px), (min-width: 768px) and (max-width: 919px)" srcset="docs/media/demo-en-phone.webp">
       <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/demo-en-dark-still.webp">
       <source media="(prefers-color-scheme: dark)" srcset="docs/media/demo-en-dark.webp">
-      <img width="100%" alt="On the RTX 4060 Laptop, allowing 11 minutes instead of 10 includes a reported 10m 51s run. Open the ten-minute query." src="docs/media/demo-en-light.webp">
+      <img width="100%" alt="RenderSlip · AI video benchmarks for your GPU. On an RTX 4060 Laptop, a 10.13s clip took 10m 51s at 4 steps and 46m 03s at 20. Open the finder." src="docs/media/demo-en-light.webp">
     </picture>
   </a>
 </p>
 
-[Try this search](https://a842869143-source.github.io/renderslip/?gpu=4060l&ram=32&clip=10&budget=10&lang=en). Choose **Allow 11 min** to include the run above, or **Try 5.17s clips** to stay under ten minutes. Both choices come from measurements on the same GPU.
+<p align="center">
+  <b>Find an AI video workflow that fits your GPU and time budget.</b><br>
+  <a href="https://a842869143-source.github.io/renderslip/?lang=en&amp;view=all">161 runs on 23 GPU setups</a>
+</p>
 
-Choose a run to see how much time was left or how far it went over budget. On a phone, tap the row for the same time scale. For a single GPU, the bars in the results list share a scale. Untimed and unfinished runs keep their reported status.
+## Compare runs
 
-## Compare the settings behind a number
+Open a ticket to see the settings and source. Each pair has its own time scale.
 
-Select any two runs, open **Compare** and check **Only differences**. In [this Wan 2.2 test](https://a842869143-source.github.io/renderslip/c/wan-fewer-steps/), four steps took **9m 56s longer** than eight. LoRA and guidance changed too, so the timings cannot isolate the effect of step count.
+<p align="center">
+  <a href="https://a842869143-source.github.io/renderslip/c/4060-laptop-10s/">
+    <picture>
+      <source media="(max-width: 660px), (min-width: 768px) and (max-width: 919px)" srcset="docs/media/narrow-en-dark.webp">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/media/wide-en-dark.webp">
+      <img width="100%" alt="RTX 4060 Laptop, MiniMax H3, 8 GB. Same prompt and seed. 4 steps took 10m 51s and 20 steps took 46m 03s. Compare settings and samples." src="docs/media/wide-en-light.webp">
+    </picture>
+  </a>
+</p>
 
-[![Shareable comparison. Two Wan 2.2 workflows made 5.06s clips in 18m 55s and 28m 51s on an RTX 5090 Laptop.](docs/media/wan-en.png)](https://a842869143-source.github.io/renderslip/c/wan-fewer-steps/)
+<p align="center">
+  <a href="https://a842869143-source.github.io/renderslip/c/wan-fewer-steps/">
+    <picture>
+      <source media="(max-width: 660px), (min-width: 768px) and (max-width: 919px)" srcset="docs/media/wan-narrow-en-dark.webp">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/media/wan-wide-en-dark.webp">
+      <img width="100%" alt="RTX 5090 Laptop, Wan 2.2. 8 steps took 18m 55s and 4 steps took 28m 51s. LoRA and guidance also changed. Compare the workflows." src="docs/media/wan-wide-en-light.webp">
+    </picture>
+  </a>
+</p>
 
-[First run or warm start?](https://a842869143-source.github.io/renderslip/c/5090-cold-warm/) One report shows **53.03s** on first use and **23s** on the repeat. The second run reused loaded weights and changed the seed.
-
-## Share a measurement
-
-- **Have a run?** [Enter the numbers or import a file](https://a842869143-source.github.io/renderslip/?add=1&lang=en). ComfyUI history, Comfy-Org benchmark output and RenderSlip JSON are read locally. [Supported fields and privacy](docs/import.md)
-- **Want a second GPU?** [Invite a retest](https://a842869143-source.github.io/renderslip/?retest=h3lab-draft&lang=en). The link carries video settings and leaves hardware and timing blank. The recipient can export the two results side by side.
-- **Publishing a workflow?** Choose **Share slip → Copy Markdown** on a public result to embed a linked badge. Or save the 1200 × 630 image with a QR code.
-
-[![RenderSlip, MiniMax H3 on RTX 4060 Laptop](https://a842869143-source.github.io/renderslip/badges/h3lab-draft.svg)](https://a842869143-source.github.io/renderslip/r/h3lab-draft/)
+<p align="center">
+  <a href="https://a842869143-source.github.io/renderslip/c/5090-cold-warm/">
+    <picture>
+      <source media="(max-width: 660px), (min-width: 768px) and (max-width: 919px)" srcset="docs/media/warm-narrow-en-dark.webp">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/media/warm-wide-en-dark.webp">
+      <img width="100%" alt="RTX 5090, MiniMax H3. First run 53.03s, repeat 23s. The second run reused weights and changed the seed. Compare the two runs." src="docs/media/warm-wide-en-light.webp">
+    </picture>
+  </a>
+</p>
 
 <details>
-<summary>Copy this Markdown badge</summary>
+<summary><strong>Can 8 GB do it in ten minutes?</strong></summary>
+
+[Try a ten-minute limit](https://a842869143-source.github.io/renderslip/?gpu=4060l&ram=32&clip=10&budget=10&lang=en). In [YHK-AI’s report](https://github.com/YHK-AI/MiniMax-H3-Benchmark/blob/7ba8d5cec1ae199d27d3a89c907cd937d96e3917/docs/BENCHMARK.md#L27-L33), the 4-step run took **10m 51s** to render 10.13s at 1024 × 576. Select **Allow 11 min** to find it, or **Try 5.17s clips** to stay under ten minutes. [Compare both samples](https://a842869143-source.github.io/renderslip/c/4060-laptop-10s/).
+
+</details>
+
+## Share a run
+
+- **[Import a result](https://a842869143-source.github.io/renderslip/?add=1&lang=en)** or enter the numbers. ComfyUI history, Comfy-Org benchmark output and RenderSlip JSON are read locally. [Supported fields](docs/import.md)
+- **[Invite a retest](https://a842869143-source.github.io/renderslip/?retest=h3lab-draft&lang=en)** on someone else’s GPU. The link carries the video settings and leaves hardware and timing blank.
+- **[Embed a badge](https://a842869143-source.github.io/renderslip/r/h3lab-draft/)** in your README. Choose **Share slip** on any public result to copy the Markdown or save a QR image.
+
+Anyone with your personal link or QR code can read and edit the self-report. Check the fields before sharing. Keep raw logs, prompts and private media off GitHub. Catalogue entries require a separate review.
+
+<details>
+<summary>Preview a QR card and copy a Markdown badge</summary>
+
+[![Wan 2.2 comparison with a QR code pointing to both runs.](docs/media/wan-en.png)](https://a842869143-source.github.io/renderslip/c/wan-fewer-steps/)
+
+[![RenderSlip, MiniMax H3 on RTX 4060 Laptop](https://a842869143-source.github.io/renderslip/badges/h3lab-draft.svg)](https://a842869143-source.github.io/renderslip/r/h3lab-draft/)
 
 ```md
 [![RenderSlip, MiniMax H3 on RTX 4060 Laptop](https://a842869143-source.github.io/renderslip/badges/h3lab-draft.svg)](https://a842869143-source.github.io/renderslip/r/h3lab-draft/)
@@ -61,29 +83,30 @@ Select any two runs, open **Compare** and check **Only differences**. In [this W
 
 </details>
 
-Anyone with a personal link or QR code can read and change the self-report. Review the fields first. Keep raw logs, prompts and private media off GitHub. Public submissions go through a separate review.
+## Data and setup
 
-## Coverage and limits
-
-The [catalogue](data/README.md) covers **MiniMax H3 and derivatives, Wan 2.2, LTX and HunyuanVideo**. Across 23 public reports, 139 records have completion times, 2 finished without a time and 20 failed or produced unusable output. [Explore the full finder](docs/media/finder-en.png) · [Read the source register](docs/method.md)
+The [catalogue](data/README.md) covers MiniMax H3 and derivatives, Wan 2.2, LTX and HunyuanVideo. Of **161 records from 23 public reports**, 139 have a completion time, 2 finished without a time and 20 failed or produced unusable output.
 
 <details>
-<summary>What counts as evidence?</summary>
+<summary>Sources, sample videos and limits</summary>
 
-- A match means a source reported meeting the limits on that setup. RenderSlip indexes published results. It does not run the models, predict missing speeds or score video quality.
-- 140 records link to a workflow, script or guide and 68 link to sample output. Check the report before running a graph. The MiniMax H3 4-step example links to a template that defaults to 20 steps. The mountain panorama is AI-generated cover art. Sample links go to the original authors.
-- The catalogue includes individual attempts and aggregates. One report accounts for 70 records. The sample cannot establish a success rate. We have not independently reproduced the entire catalogue.
-- To measure executions, see [ComfyUI Benchmark](https://github.com/Comfy-Org/comfyui-benchmark). To check dependencies and memory estimates, see [comfy-preflight](https://github.com/wdfdsyhb/comfy-preflight).
+- A match means the source reported meeting your limits on that setup. RenderSlip indexes results. It does not run models, estimate missing speeds or score video quality.
+- 140 records link to a workflow, script or guide. 68 link to sample output. The 4-step MiniMax H3 example links to a template that defaults to 20 steps. Check the source before reusing a graph.
+- One report accounts for 70 records. Individual attempts and aggregates appear together. These figures do not establish a success rate. We have not independently reproduced the full catalogue.
+- The orange ticket and mountain panorama are AI-generated illustrations. The finder recording uses the actual offline app. Sample links go to the authors’ outputs.
+
+[Source register](docs/method.md) · [Measure a ComfyUI execution](https://github.com/Comfy-Org/comfyui-benchmark) · [Check dependencies](https://github.com/wdfdsyhb/comfy-preflight)
 
 </details>
 
-**Missing your GPU?** Cold starts, out-of-memory errors and unusable outputs are especially helpful. Include a public source or reproducible settings and redacted evidence.
+<details>
+<summary>Offline edition and 30-second walkthrough</summary>
 
-[Contribute a run](CONTRIBUTING.md) &ensp;·&ensp; [Request a measurement](https://github.com/a842869143-source/renderslip/issues/new?template=request.yml) &ensp;·&ensp; [Correct a record](https://github.com/a842869143-source/renderslip/issues/new?template=correction.yml)
+No sign-in, API key or model download required. Open [renderslip.html](https://github.com/a842869143-source/renderslip/releases/latest/download/renderslip.html) in a browser. The app, catalogue, artwork and font are bundled. External sources, online samples and GitHub submissions require internet access.
 
-## Run locally
+[Download the 30s MP4](https://github.com/a842869143-source/renderslip/releases/latest/download/RenderSlip-en.mp4) · [Full screenshot](docs/media/finder-en.png) · [Releases and data files](https://github.com/a842869143-source/renderslip/releases/latest)
 
-Download [renderslip.html](https://github.com/a842869143-source/renderslip/releases/latest/download/renderslip.html) and open it in a browser. The app, data, artwork and font are bundled. Following external evidence, opening a scanned public link and submitting to GitHub still require internet access.
+</details>
 
 <details>
 <summary>Develop with Node.js 24 and npm</summary>
@@ -98,6 +121,10 @@ npm run dev
 Open [the local preview](http://127.0.0.1:4173/renderslip/). Run `npm run check` for types, tests and the full build. Run `npm run e2e` with Chrome or Playwright Chromium. [Build and artwork guide](CONTRIBUTING.md#development)
 
 </details>
+
+**Missing a GPU?** Failed runs, cold starts and black frames are useful too. Include the original report or reproducible settings and redacted evidence.
+
+[Contribute a run](CONTRIBUTING.md) · [Request a measurement](https://github.com/a842869143-source/renderslip/issues/new?template=request.yml) · [Correct a record](https://github.com/a842869143-source/renderslip/issues/new?template=correction.yml)
 
 ---
 

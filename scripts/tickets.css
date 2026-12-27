@@ -1,0 +1,181 @@
+/* A ticket is one link to one published pair. Label the scale and figures
+   independently so that each card also makes sense outside the README. */
+* {
+  box-sizing: border-box;
+}
+:root {
+  --bg: #f5f5f4;
+  --light: #e3e3e0;
+  --line: #c8c8c5;
+  --orange: #cf480f;
+  --text: #191c20;
+  --muted: #505862;
+  --bar: #5a7586;
+}
+.dark {
+  --bg: #1c2026;
+  --light: #333941;
+  --line: #474d57;
+  --orange: #ff8048;
+  --text: #f7f8f9;
+  --muted: #bac0c8;
+  --bar: #91afbd;
+}
+body {
+  margin: 0;
+  color: var(--text);
+  font:
+    540 14px/1.4 Manrope,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+section {
+  position: relative;
+  display: grid;
+  align-items: center;
+  width: 100vw;
+  height: 100vh;
+  grid-template-columns: 70px 1fr 316px 64px;
+  background: var(--bg);
+  border-radius: 13px;
+  overflow: hidden;
+  mask:
+    radial-gradient(circle at 70px 0, transparent 6px, #000 7px) top/100% 51% no-repeat,
+    radial-gradient(circle at 70px 100%, transparent 6px, #000 7px) bottom/100% 51% no-repeat;
+}
+aside {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  border-right: 1px dashed var(--line);
+  color: var(--orange);
+  font-size: 22px;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+}
+article {
+  padding: 0 16px 0 25px;
+}
+h2,
+p,
+strong,
+small {
+  display: block;
+  margin: 0;
+  white-space: nowrap;
+}
+h2 {
+  font-weight: 760;
+  font-size: 21px;
+  line-height: 1.25;
+  letter-spacing: -0.033em;
+  margin: 5px 0;
+}
+small {
+  font-size: 13px;
+  font-weight: 670;
+  color: var(--muted);
+  letter-spacing: 0.001em;
+}
+small span {
+  padding: 0 8px;
+}
+p {
+  font-size: 14px;
+  color: var(--muted);
+  letter-spacing: -0.008em;
+}
+:lang(zh) h2,
+:lang(zh) p {
+  letter-spacing: 0.004em;
+}
+dl {
+  margin: 0;
+  display: grid;
+  gap: 10px 14px;
+  grid-template-columns: 68px 1fr 80px;
+  align-items: center;
+}
+dt {
+  font-size: 14px;
+  font-weight: 580;
+}
+dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+b {
+  font-size: 17px;
+  text-align: right;
+  letter-spacing: -0.01em;
+}
+:lang(zh) b {
+  font-size: 16px;
+}
+div {
+  display: grid;
+  place-content: center;
+  color: var(--muted);
+}
+.track {
+  height: 8px;
+  background: var(--light);
+  border-radius: 2px;
+}
+.track span {
+  display: block;
+  height: 100%;
+  background: var(--bar);
+  border-radius: inherit;
+}
+.track:first-of-type span {
+  background: #f86826;
+}
+.narrow section {
+  display: grid;
+  grid-template-columns: 45px 1fr 42px;
+  grid-template-rows: auto auto;
+  padding: 14px 0 16px;
+  gap: 12px 0;
+  mask: none;
+}
+.narrow aside {
+  font-size: 16px;
+  height: auto;
+  align-self: start;
+  border: none;
+  justify-content: end;
+  padding-right: 10px;
+}
+.narrow article {
+  padding: 0;
+}
+.narrow h2 {
+  font-size: 19px;
+  margin: 4px 0;
+}
+.narrow small {
+  font-size: 14px;
+}
+.narrow p {
+  font-size: 14px;
+}
+.narrow div {
+  grid-row: 1;
+  grid-column: 3;
+  align-self: start;
+}
+.narrow dl {
+  grid-column: 1/-1;
+  margin: 0 20px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  gap: 5px 14px;
+}
+.narrow b {
+  font-size: 16px;
+}
