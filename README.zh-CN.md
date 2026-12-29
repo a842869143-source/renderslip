@@ -17,12 +17,12 @@
 </p>
 
 <p align="center">
-  <b>选好显卡和时间预算，查哪些工作流能跑完。</b><br>
-  <a href="https://a842869143-source.github.io/renderslip/?view=gpus&amp;clip=10&amp;budget=15&amp;lang=zh">按成片选显卡</a> &ensp;·&ensp;
-  <a href="https://a842869143-source.github.io/renderslip/?lang=zh&amp;view=all">23 种配置，161 条实测</a>
+  <b>选好显卡和预算，查哪些工作流跑得动。</b><br>
+  <a href="https://a842869143-source.github.io/renderslip/?view=gpus&amp;clip=10&amp;budget=15&amp;lang=zh">选显卡</a> &ensp;·&ensp;
+  <a href="https://a842869143-source.github.io/renderslip/?lang=zh&amp;view=all">23 种配置 · 161 条实测</a>
 </p>
 
-## 多等 5 分钟，能多选几种显卡？
+## 多等 5 分钟呢？
 
 生成至少 10 秒的视频，其他条件不限。公开报告里，[10 分钟内跑完](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=10&lang=zh)的有 **3 种配置**，[15 分钟内跑完](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=15&lang=zh)的有 **8 种**。实际上，[14 分钟](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=14&lang=zh)就有这 8 种。点开图表，试试自己的预算。
 
@@ -35,9 +35,9 @@
   </a>
 </p>
 
-[并排看四条 MiniMax H3 实测](https://a842869143-source.github.io/renderslip/?compare=h3lab-draft~ajay-fov~b580-10s~play-metro&lang=zh&ref=ajay-fov) · [看失败与未计时的尝试](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=15&tab=failed&lang=zh) · [只看带样片的记录](https://a842869143-source.github.io/renderslip/?view=all&samples=true&lang=zh)
+[四条对比](https://a842869143-source.github.io/renderslip/?compare=h3lab-draft~ajay-fov~b580-10s~play-metro&lang=zh&ref=ajay-fov) · [未计入记录](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=15&tab=failed&lang=zh) · [只看样片](https://a842869143-source.github.io/renderslip/?view=all&samples=true&lang=zh)
 
-点任一用时条设为参照，勾选「只看差异」核对尺寸、加载状态和计时口径。可以保存带二维码的对比图，或导出附原始来源的 CSV。条件不同的记录无法直接给显卡排快慢。
+最多同时对比四条实测。点用时条切换参照，勾选「只看差异」核对尺寸、加载状态和计时口径。可以保存带二维码的对比图，或导出附来源的 CSV。测试条件不同，无法直接给显卡排名。
 
 ## 三组实测对比
 

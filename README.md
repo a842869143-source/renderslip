@@ -22,9 +22,9 @@
   <a href="https://a842869143-source.github.io/renderslip/?lang=en&amp;view=all">161 runs on 23 GPU setups</a>
 </p>
 
-## What do five extra minutes buy you?
+## Five more minutes?
 
-For clips of at least 10 seconds, **3 GPU setups** have a recorded finish [within 10 minutes](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=10&lang=en). Allow [15 minutes](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=15&lang=en) and that grows to **8** with all other filters open. All eight already qualify [at 14 minutes](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=14&lang=en). Open the chart to try your own budget.
+For a clip of at least 10 seconds, **3 GPU setups** have finished [within 10 minutes](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=10&lang=en). With all other filters open, **8** qualify [at 15 minutes](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=15&lang=en). Try [14 minutes](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=14&lang=en) and all eight still qualify.
 
 <p align="center">
   <a href="https://a842869143-source.github.io/renderslip/?view=gpus&amp;clip=10&amp;budget=15&amp;lang=en">
@@ -35,9 +35,9 @@ For clips of at least 10 seconds, **3 GPU setups** have a recorded finish [withi
   </a>
 </p>
 
-[Compare four MiniMax H3 runs](https://a842869143-source.github.io/renderslip/?compare=h3lab-draft~ajay-fov~b580-10s~play-metro&lang=en&ref=ajay-fov) · [See failures and untimed runs](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=15&tab=failed&lang=en) · [Browse sample clips](https://a842869143-source.github.io/renderslip/?view=all&samples=true&lang=en)
+[Compare 4](https://a842869143-source.github.io/renderslip/?compare=h3lab-draft~ajay-fov~b580-10s~play-metro&lang=en&ref=ajay-fov) · [Excluded](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=15&tab=failed&lang=en) · [Sample clips](https://a842869143-source.github.io/renderslip/?view=all&samples=true&lang=en)
 
-Pick a reference and turn on **Only differences** to check resolution, loading and timing. Save a comparison with a QR code or export the records and sources as CSV. The runs use different settings, so they cannot establish a GPU speed ranking.
+Compare up to four runs. Pick a reference and select **Only differences** to check resolution, loading and timing. Save a QR card or export a CSV with sources. Different settings rule out a direct GPU speed ranking.
 
 ## Compare runs
 
