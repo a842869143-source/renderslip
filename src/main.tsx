@@ -1,6 +1,10 @@
 import { render } from 'preact'
 import { useEffect, useMemo, useState } from 'preact/hooks'
-import { comparisons } from './comparisons.ts'
+import { comparisons, parseSelection, toggleRun } from './comparisons.ts'
+import type { Selection } from './comparisons.ts'
+import { goal } from './budget.ts'
+import { Guide } from './guide.tsx'
+import { ExportCSV, SelectionBar } from './selection.tsx'
 import {
   pick,
   timeLabel,
@@ -26,7 +30,7 @@ import {
   variantTitle,
 } from './core.ts'
 import type { Lang, Run, Sort, Filters } from './core.ts'
-import { Appearance, Dialog, graphic, home, I, Language, offline, Out, useText } from './ui.tsx'
+import { Appearance, Dialog, camp, graphic, home, I, Language, offline, Out, useText } from './ui.tsx'
 import { Compare, Detail, ReceiptMark, Share, compareLink } from './detail.tsx'
 import type { Modal } from './detail.tsx'
 import { PairTiming } from './timing.tsx'
@@ -37,9 +41,10 @@ import type { Category } from './results.tsx'
 import { challenge, decodeSlip, encodeSlip } from './receipt.ts'
 import { saveBlob } from './art.ts'
 
+type View = 'finder' | 'all' | 'gpus'
 interface Route {
   lang: Lang
-  library: boolean
+  view: View
   filters: Filters
   modal?: Modal
   keyword: string
@@ -54,7 +59,7 @@ function fromURL(): Route {
     (q.get('lang') !== 'en' && navigator.language.toLowerCase().startsWith('zh'))
       ? 'zh'
       : 'en'
-  const library = q.get('view') === 'all'
+  const view: View = q.get('view') === 'gpus' ? 'gpus' : q.get('view') === 'all' ? 'all' : 'finder'
   const path = location.pathname.match(/\/r\/([\w-]+)\/(?:index\.html)?$/)
   const casePath = location.pathname.match(/\/c\/([\w-]+)\/(?:index\.html)?$/)
   const key = path?.[1] || q.get('run')
@@ -63,9 +68,12 @@ function fromURL(): Route {
     sort = q.get('sort') || 'target'
   const state: Route = {
     lang,
-    library,
-    filters: readQuery(q, ref ? { ...empty, gpu: ref.gpu } : library ? empty : initial),
-    keyword: library ? (q.get('q') || '').slice(0, 80) : '',
+    view,
+    filters: readQuery(
+      q,
+      view === 'gpus' ? goal : ref ? { ...empty, gpu: ref.gpu } : view === 'all' ? empty : initial,
+    ),
+    keyword: view === 'all' ? (q.get('q') || '').slice(0, 80) : '',
     category: ['fit', 'other', 'failed'].includes(category) ? (category as Category) : 'all',
     sort: ['time', 'length', 'pixels'].includes(sort) ? (sort as Sort) : 'target',
     selected: key || q.get('pick') || undefined,
@@ -77,13 +85,22 @@ function fromURL(): Route {
     state.modal = ref ? { type: 'detail', run: ref } : { type: 'invalid' }
   } else if (casePath) {
     const match = comparisons.find((c) => c.slug === casePath[1])
-    state.modal = match ? { type: 'compare', pair: match.pair } : { type: 'invalid' }
+    state.modal = match ? { type: 'compare', group: match.pair } : { type: 'invalid' }
   } else if (q.has('compare')) {
-    const ids = q.get('compare')!.split('~')
-    const a = runIndex.get(ids[0]),
-      b = runIndex.get(ids[1])
-    state.modal =
-      a && b && a !== b && ids.length === 2 ? { type: 'compare', pair: [a, b] } : { type: 'invalid' }
+    const group = parseSelection(q.get('compare')!)
+    state.modal = group
+      ? {
+          type: 'compare',
+          group,
+          reference:
+            group.length > 2
+              ? Math.max(
+                  0,
+                  group.findIndex((r) => r.id === q.get('ref')),
+                )
+              : 0,
+        }
+      : { type: 'invalid' }
   } else if (q.has('retest')) {
     const r = runIndex.get(q.get('retest')!)
     state.modal = r ? { type: 'create', d: challenge(r) } : { type: 'invalid' }
@@ -95,8 +112,8 @@ function fromURL(): Route {
 function serialize(s: Route) {
   const q = queryFor(s.filters)
   q.set('lang', s.lang)
-  if (s.library) q.set('view', 'all')
-  if (s.library && s.keyword) q.set('q', s.keyword)
+  if (s.view !== 'finder') q.set('view', s.view)
+  if (s.view === 'all' && s.keyword) q.set('q', s.keyword)
   if (s.sort !== 'target') q.set('sort', s.sort)
   if (s.category !== 'all') q.set('tab', s.category)
   if (s.selected) q.set('pick', s.selected)
@@ -109,7 +126,7 @@ function persist(route: Route) {
   let url = home + '?' + q
   if (m?.type === 'personal') url = home + '?lang=' + route.lang + '#' + encodeSlip(m.d)
   else if (m?.type === 'detail' || m?.type === 'share') url = home + 'r/' + m.run.id + '/?' + q
-  else if (m?.type === 'compare') url = compareLink(m.pair, route.lang)
+  else if (m?.type === 'compare') url = compareLink(m.group, route.lang, m.reference)
   else if (m?.type === 'about') url += '&about=1'
   else if (m?.type === 'create') url += m.d?.base ? '&retest=' + m.d.base : '&add=1'
   if (location.href !== url && m?.type !== 'invalid') history.replaceState(null, '', url)
@@ -157,6 +174,19 @@ function Method() {
           '8 GB 筛选排除人为限额与统一内存。笔记本显卡按作者写明的型号单列。同一显存档仍有不同设备，不把其中一台的速度外推给其他机器。',
         )}
       </p>
+      <h3>{t('Find GPUs for a target', '按目标选显卡')}</h3>
+      <p>
+        {t(
+          'The chart counts distinct setups with at least one timed completion under each limit. The list starts with the shortest reported time per setup. Expand the run count to see all qualifying records. Different workflows and resolutions cannot establish which GPU is faster.',
+          '预算图统计各时间上限内至少有一条达标记录的显卡配置数。同一配置先列耗时最短的一条，点击记录数查看其他符合条件的实测。工作流、画面尺寸和计时方式有差异，不能据此判断显卡性能高低。',
+        )}
+      </p>
+      <p>
+        {t(
+          'Excluded shows individual failures and untimed completions that meet the remaining filters. The length filter uses the requested duration for failed runs. Export CSV includes every public run in the current tab, even in collapsed groups or on later pages.',
+          '“未计入”列出符合其他筛选条件的失败或未计时记录，失败记录按目标时长筛选。导出 CSV 会包含当前分类下所有公开记录，包括折叠和未翻到的记录。',
+        )}
+      </p>
       <h3>{t('Read a result', '读懂一条记录')}</h3>
       <p>
         {t(
@@ -172,8 +202,8 @@ function Method() {
       </p>
       <p>
         {t(
-          'The header is AI-generated artwork. Open Sample on a record to see the author’s output.',
-          '页首风景图为 AI 生成的项目封面。想看实际成片，可以打开记录中的「样片」查看原作者的输出。',
+          'The landscape headers are AI-generated artwork. Open Sample on a record to see the author’s output.',
+          '页首风景图均为 AI 生成的项目封面。想看实际成片，可以打开记录中的「样片」查看原作者的输出。',
         )}
       </p>
       <h3>{t('Sharing & data', '分享与数据')}</h3>
@@ -304,11 +334,18 @@ function FinderCover({
 
 function App({ state, set }: { state: Route; set: (next: Route) => void }) {
   const { lang, t } = useText()
-  const { library, modal, filters, keyword, category, sort } = state
+  const { view, modal, filters, keyword, category, sort } = state
+  const library = view === 'all',
+    guide = view === 'gpus'
   const [marked, setMarked] = useState<Run[]>([])
+  const mark = (r: Run) => setMarked((list) => toggleRun(list, r))
+  const [returnTo, setReturnTo] = useState<Extract<Modal, { type: 'compare' }>>()
   const change = (partial: Partial<Route>) => set({ ...state, ...partial })
   const open = (modal: Modal) => change({ modal })
-  const close = () => change({ modal: undefined })
+  const close = () => {
+    setReturnTo(undefined)
+    change({ modal: undefined })
+  }
   const items = useMemo(() => {
     const words = keyword.trim().toLowerCase().split(/\s+/).filter(Boolean)
     const filtered = words.length
@@ -353,10 +390,10 @@ function App({ state, set }: { state: Route; set: (next: Route) => void }) {
       active.find((s) => s !== selected))
   const apply = (f: Filters, clear = false) =>
     change({ filters: f, category: 'all', selected: undefined, keyword: clear ? '' : keyword })
-  const navigate = (all: boolean) => {
+  const navigate = (view: View, preferred?: Filters) => {
     change({
-      library: all,
-      filters: all ? empty : initial,
+      view,
+      filters: preferred ?? (view === 'all' ? empty : view === 'gpus' ? goal : initial),
       keyword: '',
       category: 'all',
       sort: 'target',
@@ -379,14 +416,14 @@ function App({ state, set }: { state: Route; set: (next: Route) => void }) {
     request: t('Request a measurement', '申请补充实测'),
   }
   const filtersUrl = home + '?' + serialize({ ...state, selected: undefined })
-  const compare = (pair: [Run, Run]) => open({ type: 'compare', pair })
+  const compare = (group: Selection) => open({ type: 'compare', group })
   return (
     <>
-      <header class={'mast' + (library ? ' catalog-mast' : '')}>
+      <header class={'mast' + (library ? ' catalog-mast' : guide ? ' guide-mast' : '')}>
         <div class="panorama">
           <img
             class="hero-image"
-            src={graphic}
+            src={guide ? camp : graphic}
             alt=""
             width="2172"
             height="724"
@@ -396,23 +433,35 @@ function App({ state, set }: { state: Route; set: (next: Route) => void }) {
         <div class="wrap mast-inner">
           <button
             class="brand"
-            onClick={() => navigate(false)}
+            onClick={() => navigate('finder')}
             aria-label={t('RenderSlip home', 'RenderSlip 首页')}
           >
             <ReceiptMark />
           </button>
           <nav aria-label={t('Navigation', '主导航')}>
-            <button aria-current={!library ? 'page' : undefined} onClick={() => navigate(false)}>
+            <button
+              aria-current={view === 'finder' ? 'page' : undefined}
+              onClick={() => navigate('finder')}
+            >
               <I name="chip" size={17} />
-              {t('GPU finder', '查配置')}
+              {t('My GPU', '查配置')}
             </button>
-            <button aria-current={library ? 'page' : undefined} onClick={() => navigate(true)}>
+            <button aria-current={guide ? 'page' : undefined} onClick={() => navigate('gpus')}>
+              <I name="compass" size={17} />
+              {t('Find GPUs', '选显卡')}
+            </button>
+            <button aria-current={library ? 'page' : undefined} onClick={() => navigate('all')}>
               <I name="stack" size={17} />
               {t('All runs', '实测库')}
             </button>
-            <button onClick={() => open({ type: 'about' })}>
+            <button
+              class="how-link"
+              aria-label={t('How it works', '收录规则')}
+              title={t('How it works', '收录规则')}
+              onClick={() => open({ type: 'about' })}
+            >
               <I name="book" size={17} />
-              {t('How it works', '收录规则')}
+              <span>{t('How it works', '收录规则')}</span>
             </button>
           </nav>
           <div class="top-actions">
@@ -435,7 +484,19 @@ function App({ state, set }: { state: Route; set: (next: Route) => void }) {
             </button>
           </div>
         </div>
-        {library ? (
+        {guide ? (
+          <div class="wrap hero goal-hero">
+            <div class="hero-copy">
+              <h1>{t('Which GPUs can do it?', '按成片目标选显卡')}</h1>
+              <p>
+                {t(
+                  'Find measured runs for your clip length and time limit.',
+                  '按时长和预算，查哪些显卡跑完过。',
+                )}
+              </p>
+            </div>
+          </div>
+        ) : library ? (
           <div class="wrap library-heading">
             <h1>{t('All video benchmarks', '视频工作流实测库')}</h1>
             <p>
@@ -462,9 +523,10 @@ function App({ state, set }: { state: Route; set: (next: Route) => void }) {
           />
         )}
       </header>
-      <main class={'wrap ' + (library ? 'library' : 'finder')}>
+      <main class={'wrap ' + (library ? 'library' : guide ? 'guide' : 'finder')}>
         <Controls
-          key={library ? 'lib' : 'find'}
+          key={view}
+          guide={guide}
           f={filters}
           apply={apply}
           open={open}
@@ -473,74 +535,104 @@ function App({ state, set }: { state: Route; set: (next: Route) => void }) {
           keyword={keyword}
           searchText={(s) => change({ keyword: s, category: 'all', selected: undefined })}
         />
-        <section class={'outcomes ' + (!selected ? 'empty' : '')} aria-labelledby="results-title">
-          <div
-            class={
-              'results-main' +
-              (library || !hasMatch || filters.gpu === 'all' || filters.gpu.startsWith('vram-')
-                ? ' explained'
-                : '')
-            }
-          >
-            <Heading lib={library} items={items} filters={filters} />
-            {!library && !hasMatch && (
-              <Fallbacks
-                f={filters}
-                apply={(filters, selected) => change({ filters, selected, category: 'all' })}
-              />
-            )}
-            {items.length > 0 && (
-              <Table
-                items={items}
-                category={category}
-                setCategory={(category) => change({ category, selected: undefined })}
-                sort={sort}
-                setSort={(sort) => change({ sort, selected: undefined })}
-                selected={selected}
-                select={(r) =>
-                  change({
-                    selected: r.id,
-                    modal:
-                      matchMedia('(max-width: 920px)').matches || r === selected?.run
-                        ? { type: 'detail', run: r }
-                        : undefined,
-                  })
-                }
-                filters={filters}
-                marked={marked}
-                mark={(r) =>
-                  setMarked(
-                    marked.includes(r) ? marked.filter((m) => m !== r) : [...marked.slice(-1), r],
-                  )
-                }
-              />
-            )}
-            {!selected && (
-              <div class="empty-state">
-                <I name="search" size={32} />
-                <h3>{t('No results for this selection', '当前条件下没有结果')}</h3>
-                <div class="actions">
-                  <button class="btn" onClick={() => apply({ ...empty, gpu: filters.gpu }, true)}>
-                    {t('Show all for this GPU', '查看这张卡的全部记录')}
-                  </button>
-                  <button class="btn secondary" onClick={() => open({ type: 'request' })}>
-                    {t('Request a run', '申请补充实测')}
-                  </button>
+        {guide ? (
+          <Guide
+            filters={filters}
+            apply={apply}
+            tab={category}
+            swap={(category) => change({ category })}
+            byTime={sort === 'time'}
+            order={(v) => change({ sort: v ? 'time' : 'target' })}
+            marked={marked}
+            mark={mark}
+            inspect={(run) => open({ type: 'detail', run })}
+            request={() => open({ type: 'request' })}
+          />
+        ) : (
+          <section class={'outcomes ' + (!selected ? 'empty' : '')} aria-labelledby="results-title">
+            <div
+              class={
+                'results-main' +
+                (library || !hasMatch || filters.gpu === 'all' || filters.gpu.startsWith('vram-')
+                  ? ' explained'
+                  : '')
+              }
+            >
+              {library ? (
+                <div class="with-export">
+                  <Heading lib items={items} filters={filters} />
+                  {active.length > 0 && (
+                    <ExportCSV rows={active.map((v) => v.run)} scope="filtered" />
+                  )}
                 </div>
-              </div>
+              ) : (
+                <Heading lib={false} items={items} filters={filters} />
+              )}
+              {!library && !hasMatch && filters.gpu !== 'all' && (
+                <button
+                  class="text-btn other-gpu"
+                  onClick={() => navigate('gpus', { ...filters, gpu: 'all' })}
+                >
+                  <I name="compass" size={16} />
+                  {t('Try this target on other GPUs', '用相同目标查看其他显卡')}
+                  <I name="forward" size={15} />
+                </button>
+              )}
+              {!library && !hasMatch && (
+                <Fallbacks
+                  f={filters}
+                  apply={(filters, selected) => change({ filters, selected, category: 'all' })}
+                />
+              )}
+              {items.length > 0 && (
+                <Table
+                  items={items}
+                  category={category}
+                  setCategory={(category) => change({ category, selected: undefined })}
+                  sort={sort}
+                  setSort={(sort) => change({ sort, selected: undefined })}
+                  selected={selected}
+                  select={(r) =>
+                    change({
+                      selected: r.id,
+                      modal:
+                        matchMedia('(max-width: 920px)').matches || r === selected?.run
+                          ? { type: 'detail', run: r }
+                          : undefined,
+                    })
+                  }
+                  filters={filters}
+                  marked={marked}
+                  mark={mark}
+                />
+              )}
+              {!selected && (
+                <div class="empty-state">
+                  <I name="search" size={32} />
+                  <h3>{t('No results for this selection', '当前条件下没有结果')}</h3>
+                  <div class="actions">
+                    <button class="btn" onClick={() => apply({ ...empty, gpu: filters.gpu }, true)}>
+                      {t('Show all for this GPU', '查看这张卡的全部记录')}
+                    </button>
+                    <button class="btn secondary" onClick={() => open({ type: 'request' })}>
+                      {t('Request a run', '申请补充实测')}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+            {selected && (
+              <Slip
+                selected={selected}
+                filters={filters}
+                open={open}
+                other={alt?.run}
+                compare={(r) => compare([selected.run, r])}
+              />
             )}
-          </div>
-          {selected && (
-            <Slip
-              selected={selected}
-              filters={filters}
-              open={open}
-              other={alt?.run}
-              compare={(r) => compare([selected.run, r])}
-            />
-          )}
-        </section>
-        {!library && (
+          </section>
+        )}
+        {view === 'finder' && (
           <section class="cases" aria-labelledby="cases-label">
             <h2 id="cases-label">{t('What changed between runs?', '两次测试差在哪里？')}</h2>
             <div class="case-grid">
@@ -585,47 +677,44 @@ function App({ state, set }: { state: Route; set: (next: Route) => void }) {
           <Out href={repoURL}>{t('Source code', '源代码')}</Out>
         </div>
       </footer>
-      {marked.length > 0 && (
-        <div class="compare-bar">
-          <div class="compare-inner">
-            <button
-              class="icon-btn"
-              aria-label={t('Clear comparison', '清空对比')}
-              onClick={() => setMarked([])}
-            >
-              <I name="x" size={18} />
-            </button>
-            <span>
-              {marked.length === 1
-                ? t('Select one more run', '再选一条即可对比')
-                : t('2 runs selected', '已选 2 条记录')}
-            </span>
-            <div class="selection">
-              {marked.map((r) => (
-                <button key={r.id} onClick={() => setMarked(marked.filter((m) => m !== r))}>
-                  {r.id} <I name="x" size={14} />
-                </button>
-              ))}
-            </div>
-            <button
-              class="btn primary"
-              disabled={marked.length !== 2}
-              onClick={() => compare([marked[0], marked[1]])}
-            >
-              <I name="compare" size={16} />
-              {t('Compare', '对比')}
-            </button>
-          </div>
-        </div>
-      )}
+      <SelectionBar marked={marked} mark={mark} clear={() => setMarked([])} compare={compare} />
       {modal && (
-        <Dialog key={modal.type} close={close} title={title[modal.type]} style={modal.type}>
+        <Dialog
+          key={modal.type}
+          close={close}
+          title={title[modal.type]}
+          style={modal.type === 'compare' && modal.group.length > 2 ? 'compare many' : modal.type}
+        >
+          {returnTo && modal.type === 'detail' && (
+            <button
+              class="text-btn return-compare"
+              onClick={() => {
+                open(returnTo)
+                setReturnTo(undefined)
+              }}
+            >
+              <I name="back" size={16} />
+              {t('Back to comparison', '返回对比')}
+            </button>
+          )}
           {modal.type === 'about' ? (
             <Method />
           ) : modal.type === 'detail' ? (
             <Detail r={modal.run} open={open} budget={filters.budget} />
           ) : modal.type === 'compare' ? (
-            <Compare pair={modal.pair} open={open} />
+            <Compare
+              group={modal.group}
+              reference={modal.reference}
+              setReference={(reference) => open({ ...modal, reference })}
+              open={(m) => {
+                setReturnTo(modal)
+                open(m)
+              }}
+              edit={() => {
+                setMarked(modal.group)
+                close()
+              }}
+            />
           ) : modal.type === 'share' ? (
             <Share run={modal.run} open={open} />
           ) : modal.type === 'personal' ? (
@@ -659,10 +748,16 @@ function Root() {
     const run =
       state.modal?.type === 'detail' || state.modal?.type === 'share' ? state.modal.run : undefined
     document.title =
-      (run ? gpus[run.gpu][0] + ' · ' + familyTitle(run) + ' | ' : '') +
+      (run
+        ? gpus[run.gpu][0] + ' · ' + familyTitle(run) + ' | '
+        : state.view === 'gpus'
+          ? state.lang === 'zh'
+            ? '按成片目标选显卡 | '
+            : 'Find GPUs | '
+          : '') +
       'RenderSlip · ' +
       (state.lang === 'zh' ? 'AI 视频工作流实测' : 'AI video benchmarks')
-  }, [state.lang, state.modal])
+  }, [state.lang, state.modal, state.view])
   useEffect(() => {
     const read = () => set(fromURL())
     window.addEventListener('popstate', read)

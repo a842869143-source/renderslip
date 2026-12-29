@@ -2,6 +2,31 @@ import { publicSite, runIndex } from './core.ts'
 import type { Lang, Run } from './core.ts'
 
 export type Pair = [Run, Run]
+export type Selection = Pair | [Run, Run, Run] | [Run, Run, Run, Run]
+export const maxSelection = 4
+
+export function asSelection(rows: Run[]): Selection | undefined {
+  if (rows.length < 2 || rows.length > maxSelection || new Set(rows).size !== rows.length)
+    return undefined
+  return rows.every((r) => runIndex.get(r.id) === r) ? (rows as Selection) : undefined
+}
+
+export function parseSelection(text: string): Selection | undefined {
+  const ids = text.split('~', maxSelection + 1)
+  if (ids.length > maxSelection) return undefined
+  const rows: Run[] = []
+  for (const id of ids) {
+    const r = runIndex.get(id)
+    if (!r) return undefined
+    rows.push(r)
+  }
+  return asSelection(rows)
+}
+
+export function toggleRun(rows: Run[], r: Run) {
+  if (rows.includes(r)) return rows.filter((item) => item !== r)
+  return rows.length >= maxSelection ? rows : [...rows, r]
+}
 function story(
   slug: string,
   a: string,
@@ -47,11 +72,15 @@ export const comparisons = [
     '第二次复用已加载的模型并更换了种子。两次计时条件不同。',
   ),
 ]
-export function caseFor([a, b]: Pair) {
+export function caseFor(group: Selection) {
+  if (group.length !== 2) return undefined
+  const [a, b] = group
   return comparisons.find((c) => c.pair[0].id === a.id && c.pair[1].id === b.id)
 }
-export function comparisonURL(pair: Pair, lang: Lang, base = publicSite) {
-  const c = caseFor(pair)
+export function comparisonURL(group: Selection, lang: Lang, base = publicSite, reference = 0) {
+  const c = caseFor(group)
   if (c) return base + 'c/' + c.slug + '/' + (lang === 'zh' ? '?lang=zh' : '')
-  return base + '?compare=' + pair.map((r) => r.id).join('~') + '&lang=' + lang
+  const ref =
+    group.length > 2 && reference > 0 && group[reference] ? '&ref=' + group[reference].id : ''
+  return base + '?compare=' + group.map((r) => r.id).join('~') + '&lang=' + lang + ref
 }

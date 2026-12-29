@@ -1,4 +1,5 @@
 // Generate the committed README assets. All inputs are local, including the live data behind the ticket.
+import { goal, plan } from '../src/budget.ts'
 import { chromium } from 'playwright'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
@@ -183,6 +184,42 @@ async function timingCard([slug, prefix, title, detail], lang, theme, mobile) {
     <dl>${readings}</dl>
     <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M6 5h13v13"/></svg></div>
    </section>`
+  await renderPanel(name, markup, width, height)
+}
+
+// The README plot is a projection of the same evidence as the interactive guide.
+async function guideBanner(lang, mobile) {
+  const t = (en, zh) => say(lang, en, zh)
+  const minutes = [10, 11, 12, 13, 14, 15]
+  const counts = minutes.map((budget) => plan({ ...goal, budget }).matched.length)
+  const first = counts[0],
+    last = counts.at(-1)
+  if (first !== 3 || last !== 8 || plan(goal).tighter !== 14)
+    throw Error('Update the budget example in both READMEs before refreshing artwork')
+  const bars = minutes
+    .map(
+      (m, i) =>
+        `<li style="--height:${(100 * counts[i]) / last}%"><i><b>${counts[i]}</b></i>${m}</li>`,
+    )
+    .join('')
+  const landscape = await toDataURL('public/basecamp.webp', 'image/webp')
+  const styles = await readFile(new URL('scripts/guide-banner.css', project), 'utf8')
+  const markup = `<!DOCTYPE html><html lang="${lang}"><meta charset="utf-8">
+ <style>@font-face{font-family:Manrope;font-weight:200 800;src:url(${font})}${styles}</style>
+ <section>
+ <article><img src="${landscape}" alt="">
+ <small>${t('10s+ clip · GPU setups', '至少 10 秒 · 达标配置数')}</small>
+ <strong>${first}<svg width="42" height="30" viewBox="0 0 42 30" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15H39M27 3L39 15 27 27"/></svg>${last}</strong>
+ <a>${t('Find GPUs', '按目标选显卡')} <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
+ </article>
+ <aside><header>${t('Matching GPU setups', '达标显卡配置')}<span>${t('Budget in min', '时间预算 / 分钟')}</span></header>
+ <ol>${bars}</ol></aside>
+ </section>`
+  const name = 'budget-' + (mobile ? 'narrow' : 'wide') + '-' + lang
+  await renderPanel(name, markup, mobile ? 384 : 840, mobile ? 326 : 222)
+}
+
+async function renderPanel(name, markup, width, height) {
   const page = await browser.newPage({ viewport: { width, height }, offline: true })
   try {
     await page.setContent(markup)
@@ -215,7 +252,7 @@ async function timingCard([slug, prefix, title, detail], lang, theme, mobile) {
   }
 }
 
-try {
+async function renderExisting() {
   await social()
   if (sample) {
     await social('en', 'light')
@@ -249,6 +286,13 @@ try {
     }
   }
   await siteCover()
+}
+
+try {
+  for (const lang of ['en', 'zh']) {
+    await Promise.all([guideBanner(lang, false), guideBanner(lang, true)])
+  }
+  if (!process.argv.includes('--guide')) await renderExisting()
 } finally {
   await browser.close()
 }

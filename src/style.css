@@ -10,13 +10,14 @@
 :root {
   color-scheme: light;
   --paper: #fff;
-  --sky: #f7f8f9;
+  --sky: #f3f6f8;
+  --bar-tone: #73909f;
   --quiet: #f8f9fa;
   --chip: #eff1f3;
-  --ink: #181c20;
+  --ink: #142028;
   --text: #394149;
-  --dim: #606974;
-  --line: #e2e5e8;
+  --dim: #576572;
+  --line: #dce3e7;
   --edge: #cfd4d9;
   --check: #8c949e;
   --link: #344b60;
@@ -55,14 +56,15 @@
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #1c1f22;
-  --sky: #131517;
-  --quiet: #222529;
-  --chip: #2a2e33;
+  --paper: #1a2025;
+  --sky: #101418;
+  --bar-tone: #85a9bb;
+  --quiet: #20272e;
+  --chip: #2b353e;
   --ink: #f1f3f5;
   --text: #cdd1d6;
   --dim: #adb4bc;
-  --line: #323639;
+  --line: #303a42;
   --edge: #41474d;
   --check: #878f98;
   --link: #c7d8e9;
@@ -886,6 +888,9 @@ select optgroup {
 .record.active {
   background: var(--tint);
 }
+.record.active .model b {
+  color: var(--accent-text);
+}
 .record:not(.active):hover {
   background: var(--quiet);
 }
@@ -1103,6 +1108,25 @@ input[type='checkbox'] {
   justify-content: space-between;
   gap: 8px;
 }
+.ticket-summary {
+  --accent: #ff7d48;
+  --accent-text: #ffb48f;
+  --ink: #ffffff;
+  --dim: #c4d2d7;
+  --edge: #546570;
+  --line: #394952;
+  --check: #93a6af;
+  --green: #7cdeb8;
+  --red: #ffaca4;
+  --focus: #ff9969;
+  background: #172832;
+  color: var(--ink);
+  border-radius: var(--radius) var(--radius) 0 0;
+  margin: -1px -1px 0;
+}
+[data-theme='dark'] .ticket-summary {
+  background: #21313c;
+}
 .ticket-band {
   min-height: 60px;
   padding: 10px 21px;
@@ -1125,9 +1149,34 @@ input[type='checkbox'] {
 .tiny:hover {
   color: var(--accent-text);
 }
-.ticket-body {
-  padding: 19px 21px 0;
+.ticket-data {
+  padding: 18px 22px 22px;
 }
+.ticket-body {
+  padding: 0 21px;
+}
+.perforation {
+  position: relative;
+  background: var(--paper);
+  border-top: 2px dashed var(--edge);
+}
+.perforation::before,
+.perforation::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--sky);
+}
+.perforation::before {
+  left: -10px;
+}
+.perforation::after {
+  right: -10px;
+}
+
 .ticket h3 {
   font-size: 1rem;
   font-weight: 670;
@@ -1242,9 +1291,7 @@ input[type='checkbox'] {
   overflow-wrap: anywhere;
 }
 .specs {
-  border-top: 1px solid var(--line);
-  margin-top: 18px;
-  padding-top: 12px;
+  padding-top: 14px;
 }
 .specs div {
   font-size: 0.84375rem;
@@ -2085,6 +2132,7 @@ legend {
     gap: 12px;
   }
   .ticket-band,
+  .ticket-data,
   .ticket-body,
   .ticket-foot {
     padding-inline: 17px;

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Resvg } from '@resvg/resvg-js'
 import jsQR from 'jsqr'
-import { pairCard } from '../src/pairart.ts'
+import { pairCard, comparisonCard } from '../src/pairart.ts'
 import { caseFor, comparisons, comparisonURL } from '../src/comparisons.ts'
 import { fromRun, toPersonal, personalURL } from '../src/receipt.ts'
 import { runIndex } from '../src/core.ts'
@@ -36,4 +36,19 @@ test('a personal comparison is unreviewed and its QR retains the reference', () 
   assert.ok(svg.includes('个人复测 · 未审核'))
   assert.equal(scan(svg), target)
   assert.ok(target.includes('h3lab-draft'))
+})
+
+test('three- and four-run ticket QR codes retain selection order and include failure states', () => {
+  const rows = ['h3lab-draft', 'h3lab-long-oom', 'chris-repeat', 'wan24-dual'].map((id) =>
+    runIndex.get(id),
+  )
+  for (const group of [rows.slice(0, 3), rows]) {
+    for (const lang of ['zh', 'en']) {
+      const url = comparisonURL(group, lang)
+      const svg = comparisonCard(group, lang, url)
+      assert.equal(scan(svg), url)
+      assert.ok(svg.includes(lang === 'zh' ? '显存不足' : 'Out of memory'))
+      assert.ok(svg.includes(lang === 'zh' ? '无完成用时' : 'No finish time'))
+    }
+  }
 })

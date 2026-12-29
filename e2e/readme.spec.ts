@@ -16,7 +16,7 @@ test('README images respect width, theme and reduced motion in both languages', 
   for (const lang of ['en', 'zh']) {
     const markdown = await readFile(lang === 'en' ? 'README.md' : 'README.zh-CN.md', 'utf8')
     const pictures = markdown.match(/<picture>[\s\S]*?<\/picture>/g) ?? []
-    expect(pictures).toHaveLength(4)
+    expect(pictures).toHaveLength(5)
     for (const picture of pictures) {
       expect(
         picture
@@ -53,6 +53,7 @@ test('README images respect width, theme and reduced motion in both languages', 
         .poll(actual)
         .toEqual([
           'demo-' + lang + '-' + demo + '.webp',
+          'budget-' + (art.startsWith('narrow-') ? 'narrow-' : 'wide-') + lang + '.webp',
           art + '.webp',
           'wan-' + art + '.webp',
           'warm-' + art + '.webp',
@@ -71,11 +72,13 @@ test('each README links straight to its localized finder and published cases', a
     const links = Array.from(text.matchAll(/<a href="([^"]+)">\s*<picture>/g), (m) => m[1])
     expect(links).toEqual([
       publicSite + '?lang=' + lang,
+      publicSite + '?view=gpus&amp;clip=10&amp;budget=15&amp;lang=' + lang,
       ...comparisons.map(({ pair }) => comparisonURL(pair, lang)),
     ])
     const alts = Array.from(text.matchAll(/<img width="100%" alt="([^"]+)"/g), (m) => m[1])
-    expect(alts).toHaveLength(4)
-    for (const label of alts) expect(label).toContain('RTX')
+    expect(alts).toHaveLength(5)
+    expect(alts[1]).toMatch(/3\D+5\D+5\D+6\D+8\D+8/)
+    for (const label of alts.filter((_, i) => i !== 1)) expect(label).toContain('RTX')
   }
 })
 
@@ -84,6 +87,10 @@ test('cover animations and stills stay distinct and lightweight', async () => {
   expect([social.readUInt32BE(16), social.readUInt32BE(20)]).toEqual([1280, 640])
   expect(social.length).toBeLessThan(1000000)
   for (const lang of ['en', 'zh']) {
+    for (const layout of ['wide', 'narrow']) {
+      const banner = await readFile('docs/media/budget-' + layout + '-' + lang + '.webp')
+      expect(banner.length).toBeLessThan(260000)
+    }
     for (const suffix of ['light', 'dark', 'phone', 'dark-still', 'phone-still']) {
       const webp = await readFile('docs/media/demo-' + lang + '-' + suffix + '.webp')
       expect(webp.includes('ANIM')).toBe(!suffix.endsWith('-still'))

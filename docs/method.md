@@ -22,12 +22,30 @@ This is a convenience sample. A single report accounts for 70 records. More entr
 
 ## What the filters mean
 
-1. Device, model family, input, runtime, orientation, minimum short side, example availability and load state narrow the records. If a dimension is missing, the record cannot satisfy an explicit size or orientation requirement. Desktop, laptop, capped and shared-memory setups have separate identifiers. Grouping by VRAM only includes cards with a stated dedicated capacity.
+1. Device, model family, input, runtime, orientation, minimum short side, example availability, sample clip availability and load state narrow the records. If a dimension is missing, the record cannot satisfy an explicit size or orientation requirement. Desktop, laptop, capped and shared-memory setups have separate identifiers. Grouping by VRAM only includes cards with a stated dedicated capacity.
 2. Only a completed output with time can match. A specified clip-length minimum requires a recorded duration. A RAM ceiling requires a known host capacity at or below the requested nominal number. 32 GB and 32 GiB are treated as one capacity class for filtering. The displayed units preserve the report. A host with 64 GB does not establish that 64 GB is required. Host peak and installed capacity are separate fields.
 3. A time limit in minutes is compared to recorded seconds before formatting. A displayed 10m 51s can represent 650.96 seconds. We retain source precision, including rounded clip lengths or nominal duration, and convert explicitly stated frames and fps where appropriate. No missing fps is invented.
 4. The first status on a row follows host capacity, clip length, time, then missing values. The full settings explain why a row may miss more than one limit. Unusable output, errors and stalls stay visible in the failure group. Time spent before a stop is never ranked as completion time.
 5. When one GPU has no match, the app tries relaxing **one** of the time, clip length, size or RAM limits at a time. Every suggestion corresponds to a timed row that meets the other limits. Time suggestions round up to whole minutes. A suggestion changes the search. It never estimates how a modified graph would perform.
 6. A link to an example can lead to an author's template with different defaults. Check weights, frames, resolution, steps, custom nodes and offload settings before use. External files and software remain under the control of their authors. The app does not install or execute them.
+
+## Find GPUs · 按目标选显卡
+
+Each column counts GPU setup IDs with at least one qualifying completion. Every bar keeps the other filters fixed. A setup counts once even when several workflows qualify. The next useful limit rounds the shortest time on a previously excluded setup up to a whole minute. A shorter limit preserves at least one completed run on each matching setup. Slower alternatives on the same device can disappear. Both suggestions use whole minutes and no interpolation. The shortest reported run on each setup is shown first. Different inputs, output sizes and measurement boundaries prevent fair speed rankings.
+
+- **Matched** includes all qualifying records grouped by setup. The default ordering uses dedicated VRAM where known, then elapsed time. This describes the hardware on record, not a minimum VRAM requirement.
+- **Over budget** only includes setups without a qualifying completion inside the limit, but with one outside it. A slower alternative on a setup that already matched remains in the [full catalogue](https://a842869143-source.github.io/renderslip/?view=all&lang=en).
+- **Excluded** counts individual failures, unusable results and untimed completions. These retain hardware, RAM, length and other filters. For failed runs, length is the intended output. A failure has no completion time.
+
+图表按显卡配置去重。每档只改变用时上限，同一配置即使有多条达标记录也只计一次。缩短预算的建议按整分钟给出，保留每种达标配置的至少一条记录，较慢的工作流可能被筛掉。默认按有记录的独立显存容量、再按用时排序。显存容量指测试环境，不能推断最低显存要求。「超预算」只列所有符合其他条件的完成记录均超时的配置。「未计入」按记录计数，保留其余筛选条件，失败按目标时长筛选。
+
+## Compare and export · 对比和导出
+
+Select two to four public records across views. With three or four, choose a reference bar to highlight changed cells. The shared link and QR code retain the run order and reference. The difference filter only changes the displayed table. Blank fields mean unreported values. The two-run examples also identify relevant changes in the original conditions.
+
+CSV export includes all public rows in the active category, including other pages and collapsed groups. The comparison export uses the selection in order. Files use UTF-8 with a BOM. Completion time and elapsed time before failure have separate columns in seconds. Check the author, original link, timing method and licence before reuse. Personal imports are excluded.
+
+可以跨页面勾选 2 至 4 条公开记录。三至四条对比能切换参照，链接和二维码保留顺序及参照项。「只看差异」仅影响表格显示。CSV 导出当前分类的全部记录，包括折叠行和其他分页。对比页按勾选顺序导出。完成用时和中止前用时分列，单位为秒。个人导入内容不会写入公开记录的 CSV。
 
 ## Timing and interpretation
 

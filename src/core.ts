@@ -193,6 +193,7 @@ export interface Filters {
   engine: 'all' | 'comfy' | 'ltx'
   orientation: 'all' | 'portrait' | 'landscape' | 'square'
   examples: boolean
+  samples: boolean
 }
 export const empty: Filters = {
   gpu: 'all',
@@ -206,6 +207,7 @@ export const empty: Filters = {
   engine: 'all',
   orientation: 'all',
   examples: false,
+  samples: false,
 }
 export const initial: Filters = { ...empty, gpu: '4060l', ram: 32, clip: 10, budget: 15 }
 export const presets: [string, Filters][] = [
@@ -237,6 +239,7 @@ export function matches(r: Run, f: Filters) {
   }
   if (f.pixels > shortSide(r)) return false
   if (f.examples && !workflowLink(r)) return false
+  if (f.samples && !r.sample) return false
   return true
 }
 export type Flag = 'fit' | 'over' | 'short' | 'ram' | 'unknown' | 'failed'
@@ -360,5 +363,6 @@ export function readQuery(q: URLSearchParams, defaults = initial): Filters {
       'all',
     ) as Filters['orientation'],
     examples: q.get('examples') === 'true',
+    samples: q.get('samples') === 'true',
   }
 }

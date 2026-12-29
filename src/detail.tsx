@@ -37,14 +37,15 @@ import {
 import type { Draft } from './receipt.ts'
 import { asImage, card, saveBlob, saveCard, badge as badgeFor } from './art.ts'
 import { comparisonURL, caseFor } from './comparisons.ts'
-import type { Pair } from './comparisons.ts'
-import { PairTiming, TimeRuler } from './timing.tsx'
-import { pairCard } from './pairart.ts'
+import type { Selection } from './comparisons.ts'
+import { ExportCSV } from './selection.tsx'
+import { GroupTiming, TimeRuler } from './timing.tsx'
+import { comparisonCard } from './pairart.ts'
 import { Copy, home, icon, I, Out, useText } from './ui.tsx'
 
 export type Modal =
   | { type: 'detail' | 'share'; run: Run }
-  | { type: 'compare'; pair: [Run, Run] }
+  | { type: 'compare'; group: Selection; reference?: number }
   | { type: 'create'; d?: Draft }
   | { type: 'personal'; d: Draft }
   | { type: 'about' | 'invalid' | 'request' }
@@ -365,7 +366,7 @@ export function Share({ run, draft, open }: { run?: Run; draft?: Draft; open: Op
                 )}
               </p>
               <div class="actions">
-                <PairDownload pair={[source, r]} url={url} />
+                <ComparisonDownload group={[source, r]} url={url} />
                 <Out href={runURL(source, lang, home)}>{t('Check original', '查看原记录')}</Out>
               </div>
             </div>
@@ -452,15 +453,23 @@ export function Share({ run, draft, open }: { run?: Run; draft?: Draft; open: Op
   )
 }
 
-export function compareLink(pair: [Run, Run], lang: Lang) {
-  return comparisonURL(pair, lang, home)
+export function compareLink(group: Selection, lang: Lang, reference = 0) {
+  return comparisonURL(group, lang, home, reference)
 }
-function PairDownload({ pair, url }: { pair: Pair; url: string }) {
+function ComparisonDownload({
+  group,
+  url,
+  reference = 0,
+}: {
+  group: Selection
+  url: string
+  reference?: number
+}) {
   const { t, lang } = useText()
   const [fallback, show] = useState(false)
   function save() {
-    const svg = pairCard(pair, lang, url)
-    const name = 'renderslip-' + pair.map((r) => r.id).join('-vs-')
+    const svg = comparisonCard(group, lang, url, reference)
+    const name = 'renderslip-' + group.map((r) => r.id).join('-vs-')
     if (fallback) saveBlob(new Blob([svg], { type: 'image/svg+xml' }), name + '.svg')
     else void saveCard(svg, name).catch(() => show(true))
   }
@@ -471,10 +480,22 @@ function PairDownload({ pair, url }: { pair: Pair; url: string }) {
     </button>
   )
 }
-export function Compare({ pair, open }: { pair: [Run, Run]; open: Open }) {
+export function Compare({
+  group,
+  open,
+  edit,
+  reference = 0,
+  setReference,
+}: {
+  group: Selection
+  open: Open
+  edit: () => void
+  reference?: number
+  setReference: (index: number) => void
+}) {
   const { lang, t } = useText()
-  const [a, b] = pair
-  const example = caseFor(pair)
+  const a = group[reference]
+  const example = caseFor(group)
   const [justDiff, setDiff] = useState(false)
   const fields: [string, (r: Run) => string, boolean?][] = [
     [t('GPU', '显卡'), (r) => gpus[r.gpu][0]],
@@ -497,36 +518,46 @@ export function Compare({ pair, open }: { pair: [Run, Run]; open: Open }) {
     [t('Time', '生成用时'), (r) => duration(r.time, lang, true), true],
     [t('Author', '作者'), authorOf],
   ]
-  const diff = fields.filter(([, fn, out]) => !out && fn(a) !== fn(b))
-  const message =
-    a.outcome !== 'ok' || b.outcome !== 'ok'
+  const differs = (fn: (r: Run) => string) => group.some((r) => fn(r) !== fn(a))
+  const diff = fields.filter(([, fn, out]) => !out && differs(fn))
+  const message = group.some((r) => r.outcome !== 'ok')
+    ? t(
+        'An unfinished run has no completion time. Its duration is a target.',
+        '未完成的记录只有目标时长，不能拿中止前用时比速度。',
+      )
+    : group.some((r) => !r.time)
       ? t(
-          'An unfinished run has no completion time. Its duration is a target.',
-          '未完成的记录只有目标时长，不能拿中止前用时比速度。',
+          'Untimed completions have no bar. Missing time does not mean zero.',
+          '未计时的成片不绘制横条，缺少用时不能算作零秒。',
         )
-      : a.load !== b.load
+      : group.some((r) => r.basis !== a.basis)
         ? t(
-            'Model loading differs. A warm run can skip work that a cold run pays for.',
-            '两条记录的加载状态不同，热运行可能省去首次加载开销。',
+            'Timing methods differ. Check what each author measured before comparing times.',
+            '计时口径不同，请先核对每条记录的计时范围再比较耗时。',
           )
-        : diff.length
+        : group.some((r) => r.load !== a.load)
           ? t(
-              'Settings differ. A faster time cannot be attributed to any one change.',
-              '条件有差异，不能把耗时变化归因于单个参数。',
+              'Model loading differs. A warm run can skip work that a cold run pays for.',
+              '记录的加载状态不同，热运行可能省去首次加载开销。',
             )
-          : t(
-              'Visible fields match. Unreported settings, caches and versions may still differ.',
-              '已列条件一致，隐藏的设置、缓存或版本仍可能不同。',
-            )
+          : diff.length
+            ? t(
+                'Settings differ. A faster time cannot be attributed to any one change.',
+                '条件有差异，不能把耗时变化归因于单个参数。',
+              )
+            : t(
+                'Visible fields match. Unreported settings, caches and versions may still differ.',
+                '已列条件一致，隐藏的设置、缓存或版本仍可能不同。',
+              )
   return (
     <div class="modal-body">
       {example && <h3>{pick(lang, example.title)}</h3>}
-      <PairTiming pair={pair} />
+      <GroupTiming group={group} reference={reference} setReference={setReference} />
       <p class="notice">
         <I name="info" />
         {example ? pick(lang, example.note) : message}
       </p>
-      <div class="actions between">
+      <div class="actions between compare-actions">
         <label class="check-field">
           <input
             type="checkbox"
@@ -536,58 +567,87 @@ export function Compare({ pair, open }: { pair: [Run, Run]; open: Open }) {
           {t('Only differences', '只看差异')}
         </label>
         <div class="actions">
-          <PairDownload pair={pair} url={compareLink(pair, lang)} />
+          <button type="button" class="text-btn" onClick={edit}>
+            <I name="compare" size={16} />
+            {t('Edit selection', '调整选择')}
+          </button>
+          <ExportCSV scope="comparison" rows={group} />
+          <ComparisonDownload
+            group={group}
+            reference={reference}
+            url={compareLink(group, lang, reference)}
+          />
           <Copy
             cls="text-btn"
             label={t('Copy comparison', '复制对比链接')}
             glyph="chain"
-            value={compareLink(pair, lang)}
+            value={compareLink(group, lang, reference)}
           />
         </div>
       </div>
-      <table class="matrix">
-        <thead>
-          <tr>
-            <th>{t('Record', '记录')}</th>
-            {pair.map((r) => (
-              <th key={r.id}>
-                <button class="text-btn" onClick={() => open({ type: 'detail', run: r })}>
-                  {r.id}
-                </button>
-                {r.sample && (
-                  <Out cls="matrix-sample" href={refLink(r, r.sample)}>
-                    <I name="play" size={13} />
-                    {t('Sample', '样片')}
-                  </Out>
-                )}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {fields
-            .filter(([, fn]) => !justDiff || fn(a) !== fn(b))
-            .map(([label, fn]) => (
-              <tr key={label} class={fn(a) !== fn(b) ? 'diff' : ''}>
-                <th>{label}</th>
-                <td>{fn(a)}</td>
-                <td>{fn(b)}</td>
-              </tr>
-            ))}
-          <tr>
-            <th>{t('Evidence', '证据')}</th>
-            {pair.map((r) => (
-              <td key={r.id}>
-                <Out href={refLink(r)}>{t('Source', '原文')}</Out>
-              </td>
-            ))}
-          </tr>
-        </tbody>
-      </table>
+      {group.length > 2 && (
+        <p class="matrix-hint">
+          {t('Swipe the table to see every run.', '左右滑动表格查看全部记录。')}
+        </p>
+      )}
+      <div
+        class={group.length > 2 ? 'matrix-scroll' : 'matrix-wrap'}
+        role={group.length > 2 ? 'region' : undefined}
+        aria-label={group.length > 2 ? t('Comparison table', '参数对比表') : undefined}
+        tabIndex={group.length > 2 ? 0 : undefined}
+      >
+        <table class="matrix" data-columns={group.length}>
+          <thead>
+            <tr>
+              <th scope="col">{t('Record', '记录')}</th>
+              {group.map((r, i) => (
+                <th key={r.id} scope="col">
+                  {group.length > 2 && (
+                    <span class={'column-letter' + (i === reference ? ' is-base' : '')}>
+                      {'ABCD'[i]}
+                    </span>
+                  )}
+                  <button class="text-btn" onClick={() => open({ type: 'detail', run: r })}>
+                    {r.id}
+                  </button>
+                  {r.sample && (
+                    <Out cls="matrix-sample" href={refLink(r, r.sample)}>
+                      <I name="play" size={13} />
+                      {t('Sample', '样片')}
+                    </Out>
+                  )}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {fields
+              .filter(([, fn]) => !justDiff || differs(fn))
+              .map(([label, fn]) => (
+                <tr key={label} class={differs(fn) ? 'diff' : ''}>
+                  <th scope="row">{label}</th>
+                  {group.map((r) => (
+                    <td key={r.id} class={fn(r) !== fn(a) ? 'changed' : ''}>
+                      {fn(r)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            <tr>
+              <th scope="row">{t('Evidence', '证据')}</th>
+              {group.map((r) => (
+                <td key={r.id}>
+                  <Out href={refLink(r)}>{t('Source', '原文')}</Out>
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <p class="small">
         {t(
           'Missing values appear as dashes. Matching blanks do not imply identical conditions.',
-          '横线表示未提供，双方缺失同一字段不代表条件一致。',
+          '横线表示未提供，多条记录缺失同一字段不代表条件一致。',
         )}
       </p>
     </div>

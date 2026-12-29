@@ -18,8 +18,26 @@
 
 <p align="center">
   <b>Find an AI video workflow that fits your GPU and time budget.</b><br>
+  <a href="https://a842869143-source.github.io/renderslip/?view=gpus&amp;clip=10&amp;budget=15&amp;lang=en">Find GPUs</a> &ensp;·&ensp;
   <a href="https://a842869143-source.github.io/renderslip/?lang=en&amp;view=all">161 runs on 23 GPU setups</a>
 </p>
+
+## What do five extra minutes buy you?
+
+For clips of at least 10 seconds, **3 GPU setups** have a recorded finish [within 10 minutes](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=10&lang=en). Allow [15 minutes](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=15&lang=en) and that grows to **8** with all other filters open. All eight already qualify [at 14 minutes](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=14&lang=en). Open the chart to try your own budget.
+
+<p align="center">
+  <a href="https://a842869143-source.github.io/renderslip/?view=gpus&amp;clip=10&amp;budget=15&amp;lang=en">
+    <picture>
+      <source media="(max-width: 660px), (min-width: 768px) and (max-width: 919px)" srcset="docs/media/budget-narrow-en.webp">
+      <img width="100%" alt="For clips of at least 10s, 3, 5, 5, 6, 8 and 8 setups finish within 10 through 15 minutes respectively. Find GPUs." src="docs/media/budget-wide-en.webp">
+    </picture>
+  </a>
+</p>
+
+[Compare four MiniMax H3 runs](https://a842869143-source.github.io/renderslip/?compare=h3lab-draft~ajay-fov~b580-10s~play-metro&lang=en&ref=ajay-fov) · [See failures and untimed runs](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=15&tab=failed&lang=en) · [Browse sample clips](https://a842869143-source.github.io/renderslip/?view=all&samples=true&lang=en)
+
+Pick a reference and turn on **Only differences** to check resolution, loading and timing. Save a comparison with a QR code or export the records and sources as CSV. The runs use different settings, so they cannot establish a GPU speed ranking.
 
 ## Compare runs
 
@@ -93,7 +111,7 @@ The [catalogue](data/README.md) covers MiniMax H3 and derivatives, Wan 2.2, LTX 
 - A match means the source reported meeting your limits on that setup. RenderSlip indexes results. It does not run models, estimate missing speeds or score video quality.
 - 140 records link to a workflow, script or guide. 68 link to sample output. The 4-step MiniMax H3 example links to a template that defaults to 20 steps. Check the source before reusing a graph.
 - One report accounts for 70 records. Individual attempts and aggregates appear together. These figures do not establish a success rate. We have not independently reproduced the full catalogue.
-- The orange ticket and mountain panorama are AI-generated illustrations. The finder recording uses the actual offline app. Sample links go to the authors’ outputs.
+- The orange ticket, mountain and base camp are AI-generated illustrations. The finder recording uses the actual offline app. Sample links go to the authors’ outputs.
 
 [Source register](docs/method.md) · [Measure a ComfyUI execution](https://github.com/Comfy-Org/comfyui-benchmark) · [Check dependencies](https://github.com/wdfdsyhb/comfy-preflight)
 
@@ -104,7 +122,7 @@ The [catalogue](data/README.md) covers MiniMax H3 and derivatives, Wan 2.2, LTX 
 
 No sign-in, API key or model download required. Open [renderslip.html](https://github.com/a842869143-source/renderslip/releases/latest/download/renderslip.html) in a browser. The app, catalogue, artwork and font are bundled. External sources, online samples and GitHub submissions require internet access.
 
-[Download the 30s MP4](https://github.com/a842869143-source/renderslip/releases/latest/download/RenderSlip-en.mp4) · [Full screenshot](docs/media/finder-en.png) · [Releases and data files](https://github.com/a842869143-source/renderslip/releases/latest)
+[Download the 30s MP4](https://github.com/a842869143-source/renderslip/releases/latest/download/RenderSlip-en.mp4) · [Full screenshot](docs/media/finder-en.png) · [Find GPUs screenshot](docs/media/guide-en.png) · [Releases and data files](https://github.com/a842869143-source/renderslip/releases/latest)
 
 </details>
 

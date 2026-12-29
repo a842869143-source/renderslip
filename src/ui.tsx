@@ -7,6 +7,7 @@ import type { Lang } from './core.ts'
 // The web build resolves assets relative to the project root, including on a GitHub project subpath.
 // A single-file release instead embeds the graphics, styles, font, catalogue and application code.
 declare const __BANNER__: string
+declare const __BASECAMP__: string
 declare const __MARK__: string
 export const offline = location.protocol === 'file:'
 export const assetRoot =
@@ -14,6 +15,7 @@ export const assetRoot =
 export const home = offline ? publicSite : new URL(assetRoot, location.href).href
 export const icon = __MARK__ || home + 'icon.svg'
 export const graphic = __BANNER__ || home + 'expedition.webp'
+export const camp = __BASECAMP__ || home + 'basecamp.webp'
 export const Language = createContext<Lang>('en')
 export function useText() {
   const lang = useContext(Language)
@@ -66,6 +68,9 @@ export function Appearance() {
 }
 
 const paths = {
+  chart: 'M3 20h18M5 16v-4m5 4V5m5 11V9m5 7V3',
+  compass: 'M2.5 12a9.5 9.5 0 1 1 19 0 9.5 9.5 0 1 1-19 0ZM16 8l-2.4 5.6L8 16l2.4-5.6Z',
+  sheet: 'M4 3h16v18H4zM4 9h16M4 15h16M10 9v12',
   stack: 'm12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5',
   database: 'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0Zm0 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0',
   ticket: 'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM15 5v2m0 4v2m0 4v2',
@@ -211,7 +216,8 @@ export function Copy({
   title?: string
 }) {
   const { t } = useText()
-  const [copied, set] = useState(false)
+  const [copiedValue, set] = useState<string | null>(null)
+  const copied = copiedValue === value
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(
     () => () => {
@@ -241,9 +247,9 @@ export function Copy({
         return
       }
     }
-    set(true)
+    set(value)
     if (timer.current) clearTimeout(timer.current)
-    timer.current = setTimeout(() => set(false), 1900)
+    timer.current = setTimeout(() => set(null), 1900)
   }
   return (
     <button class={cls + (copied ? ' copied' : '')} type="button" title={title} onClick={copy}>

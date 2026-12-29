@@ -1,6 +1,6 @@
 import { duration, familyTitle, gpus, loadNames, pick, timeLabel } from './core.ts'
 import type { Run } from './core.ts'
-import type { Pair } from './comparisons.ts'
+import type { Pair, Selection } from './comparisons.ts'
 import { useText } from './ui.tsx'
 
 // The cut between the two sets of marks is the earlier of the deadline and
@@ -87,5 +87,58 @@ export function PairTiming({ pair, compact = false }: { pair: Pair; compact?: bo
         </span>
       ))}
     </span>
+  )
+}
+
+export function GroupTiming({
+  group,
+  reference,
+  setReference,
+}: {
+  group: Selection
+  reference: number
+  setReference: (index: number) => void
+}) {
+  const { t, lang } = useText()
+  if (group.length === 2) return <PairTiming pair={group} />
+  const timed = group.filter((r) => r.outcome === 'ok' && r.time)
+  const longest = timed.length >= 2 ? Math.max(...timed.map((r) => r.time!)) : 0
+  return (
+    <section class="group-timing" aria-label={t('Reported times', '实测用时')}>
+      <div class="reference-label">
+        <b>{t('Reference ', '参照记录 ') + 'ABCD'[reference]}</b>
+        <span>
+          {t('Select a run to highlight differences from it.', '点选记录切换参照，表格标出差异。')}
+        </span>
+      </div>
+      {group.map((r, i) => (
+        <button
+          type="button"
+          key={r.id}
+          class="group-time"
+          aria-pressed={i === reference}
+          title={t('Use as reference', '设为参照')}
+          onClick={() => setReference(i)}
+        >
+          <span class="run-letter">{'ABCD'[i]}</span>
+          <span class="group-machine">
+            <b>{gpus[r.gpu][0]}</b>
+            <small>
+              {familyTitle(r)}
+              {r.steps ? ' · ' + r.steps + t(r.steps === 1 ? ' step' : ' steps', ' 步') : ''}
+              {r.clip
+                ? ' · ' + (r.outcome === 'ok' ? '' : t('target ', '目标 ')) + r.clip + t('s', ' 秒')
+                : ''}
+            </small>
+          </span>
+          {longest > 0 && r.outcome === 'ok' && r.time ? (
+            <span class="group-track" aria-hidden="true">
+              <span style={{ width: (r.time / longest) * 100 + '%' }} />
+            </span>
+          ) : null}
+          <strong class={r.outcome !== 'ok' ? 'red' : ''}>{timeLabel(r, lang)}</strong>
+        </button>
+      ))}
+    </section>
   )
 }

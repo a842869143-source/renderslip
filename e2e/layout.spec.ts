@@ -32,6 +32,17 @@ test('desktop and mobile layouts have no viewport overflow', async ({ page }) =>
         await page.setViewportSize({ width, height: Math.floor(boundary.y) - 6 })
         await page.screenshot({ path: '.temp/screens/finder-' + lang + '.png' })
         await page.setViewportSize({ width, height })
+        await page.goto('./?view=gpus&lang=' + lang)
+        await expect(page.locator('.device-row')).toHaveCount(8)
+        await page.evaluate(async () => {
+          await document.fonts.ready
+          await document.querySelector<HTMLImageElement>('.hero-image')!.decode()
+        })
+        const bottom = await page.locator('.device-list').boundingBox()
+        if (!bottom) throw new Error('Missing guide results')
+        await page.setViewportSize({ width, height: Math.ceil(bottom.y + bottom.height + 22) })
+        await page.screenshot({ path: '.temp/screens/guide-' + lang + '.png' })
+        await page.setViewportSize({ width, height })
       }
     }
     const overflow = await page.evaluate(

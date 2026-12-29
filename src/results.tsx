@@ -24,6 +24,7 @@ import {
 } from './core.ts'
 import type { Run, Filters, Sort, Scored } from './core.ts'
 import { I, Out, useText } from './ui.tsx'
+import { Mark } from './selection.tsx'
 import { TimeRuler } from './timing.tsx'
 import { Hardware } from './detail.tsx'
 import type { Open } from './detail.tsx'
@@ -184,41 +185,46 @@ export function Slip({
   ]
   return (
     <aside class="ticket" aria-label={t('Selected result', '选中的实测结果')}>
-      <div class="ticket-band">
-        <div>
-          <I name="ticket" size={20} />
-          {t('Run slip', '实测小票')}
-        </div>
-        <button class="tiny" onClick={() => open({ type: 'share', run: r })}>
-          <I name="share" size={15} />
-          {t('Share slip', '分享小票')}
-        </button>
-      </div>
-      <div class="ticket-body">
-        <h3>
-          <Hardware r={r} />
-        </h3>
-        <div class="pair-stats">
+      <div class="ticket-summary">
+        <div class="ticket-band">
           <div>
-            <span>{mark}</span>
-            {ok && r.time ? (
+            <I name="ticket" size={20} />
+            {t('Run slip', '实测小票')}
+          </div>
+          <button class="tiny" onClick={() => open({ type: 'share', run: r })}>
+            <I name="share" size={15} />
+            {t('Share slip', '分享小票')}
+          </button>
+        </div>
+        <div class="ticket-data">
+          <h3>
+            <Hardware r={r} />
+          </h3>
+          <div class="pair-stats">
+            <div>
+              <span>{mark}</span>
+              {ok && r.time ? (
+                <strong>
+                  <Measure text={timeLabel(r, lang)} />
+                </strong>
+              ) : (
+                <strong class={ok ? 'untimed' : 'red'}>{timeLabel(r, lang)}</strong>
+              )}
+            </div>
+            <div>
+              <span>{ok ? t('Clip length', '成片时长') : t('Target clip', '目标时长')}</span>
               <strong>
-                <Measure text={timeLabel(r, lang)} />
+                <Measure text={clipLabel(r, lang)} />
               </strong>
-            ) : (
-              <strong class={ok ? 'untimed' : 'red'}>{timeLabel(r, lang)}</strong>
-            )}
+            </div>
           </div>
-          <div>
-            <span>{ok ? t('Clip length', '成片时长') : t('Target clip', '目标时长')}</span>
-            <strong>
-              <Measure text={clipLabel(r, lang)} />
-            </strong>
-          </div>
+          {ok && !!r.time && filters.budget > 0 && (
+            <TimeRuler seconds={r.time} minutes={filters.budget} />
+          )}
         </div>
-        {ok && !!r.time && filters.budget > 0 && (
-          <TimeRuler seconds={r.time} minutes={filters.budget} />
-        )}
+      </div>
+      <div class="perforation" aria-hidden="true" />
+      <div class="ticket-body">
         {!ok && <p class="incident">{pick(lang, notes[r.note])}</p>}
         {selected.flags.includes('unknown') && (
           <p class="incident">
@@ -397,7 +403,6 @@ export function Table({
               : !limits && flag === 'unknown'
                 ? t('Untimed', '无计时')
                 : pick(lang, flagNames[flag])
-          const on = marked.includes(r)
           const stepLabel = r.steps
             ? r.steps + t(r.steps === 1 ? ' step' : ' steps', ' 步')
             : pick(lang, taskNames[r.task])
@@ -423,14 +428,7 @@ export function Table({
               data-id={r.id}
               data-status={flag}
             >
-              <label class="mark" title={t('Select two to compare', '勾选两条记录进行对比')}>
-                <input
-                  type="checkbox"
-                  checked={on}
-                  aria-label={t('Compare ', '对比 ') + r.id}
-                  onChange={() => mark(r)}
-                />
-              </label>
+              <Mark r={r} mark={mark} marked={marked} />
               <button class="row data-row" aria-pressed={active} onClick={() => select(r)}>
                 <span class="model">
                   <b>{name}</b>
@@ -509,12 +507,12 @@ export function Table({
           <span>
             {multiple
               ? t(
-                  'Timing methods can differ. Select two runs to compare the full settings.',
-                  '计时方式可能不同。勾选两条记录，查看具体参数差异。',
+                  'Timing methods can differ. Select 2–4 runs to compare the full settings.',
+                  '计时方式可能不同。勾选 2 至 4 条记录，查看具体参数差异。',
                 )
               : t(
-                  'Bars show reported times on the same scale. Select two runs to compare settings.',
-                  '横条按相同比例显示实测用时。勾选两条记录即可对比参数。',
+                  'Bars show reported times on the same scale. Select 2–4 runs to compare settings.',
+                  '横条按相同比例显示实测用时。勾选 2 至 4 条记录即可对比参数。',
                 )}
           </span>
         </div>

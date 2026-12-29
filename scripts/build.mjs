@@ -34,12 +34,14 @@ async function write(path, data) {
 const escaped = (s) =>
   s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const fontPath = 'node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2'
-const [font, mark, illustration, css, metadata, records] = await Promise.all(
+const [font, mark, illustration, basecamp, css, guideCSS, metadata, records] = await Promise.all(
   [
     fontPath,
     'public/icon.svg',
     'public/expedition.webp',
+    'public/basecamp.webp',
     'src/style.css',
+    'src/guide.css',
     'data/catalog.json',
     'data/runs.json',
   ].map(read),
@@ -47,8 +49,13 @@ const [font, mark, illustration, css, metadata, records] = await Promise.all(
 const contentHash = (data) => createHash('sha256').update(data).digest('hex').slice(0, 12)
 const toURI = (mime, data) => 'data:' + mime + ';base64,' + data.toString('base64')
 const quick = process.argv.includes('--quick')
-const style = (await transform(css.toString(), { loader: 'css', minify: true, target: 'es2022' }))
-  .code
+const style = (
+  await transform(css.toString() + '\n' + guideCSS.toString(), {
+    loader: 'css',
+    minify: true,
+    target: 'es2022',
+  })
+).code
 const js = async (single) => {
   const bundle = await build({
     absWorkingDir: root,
@@ -63,6 +70,7 @@ const js = async (single) => {
     write: false,
     define: {
       __BANNER__: JSON.stringify(single ? toURI('image/webp', illustration) : ''),
+      __BASECAMP__: JSON.stringify(single ? toURI('image/webp', basecamp) : ''),
       __MARK__: JSON.stringify(single ? toURI('image/svg+xml', mark) : ''),
     },
   })
@@ -207,6 +215,7 @@ await Promise.all([
   write('app.js', app),
   write('manrope.woff2', font),
   write('expedition.webp', illustration),
+  write('basecamp.webp', basecamp),
   write('icon.svg', mark),
   write('licenses.txt', notices),
   write('data/catalog.json', metadata),

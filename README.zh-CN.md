@@ -18,8 +18,26 @@
 
 <p align="center">
   <b>选好显卡和时间预算，查哪些工作流能跑完。</b><br>
-  <a href="https://a842869143-source.github.io/renderslip/?lang=zh&amp;view=all">23 种显卡配置，161 条公开实测</a>
+  <a href="https://a842869143-source.github.io/renderslip/?view=gpus&amp;clip=10&amp;budget=15&amp;lang=zh">按成片选显卡</a> &ensp;·&ensp;
+  <a href="https://a842869143-source.github.io/renderslip/?lang=zh&amp;view=all">23 种配置，161 条实测</a>
 </p>
+
+## 多等 5 分钟，能多选几种显卡？
+
+生成至少 10 秒的视频，其他条件不限。公开报告里，[10 分钟内跑完](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=10&lang=zh)的有 **3 种配置**，[15 分钟内跑完](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=15&lang=zh)的有 **8 种**。实际上，[14 分钟](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=14&lang=zh)就有这 8 种。点开图表，试试自己的预算。
+
+<p align="center">
+  <a href="https://a842869143-source.github.io/renderslip/?view=gpus&amp;clip=10&amp;budget=15&amp;lang=zh">
+    <picture>
+      <source media="(max-width: 660px)" srcset="docs/media/budget-narrow-zh.webp">
+      <img width="100%" alt="至少 10 秒的视频，10 到 15 分钟各档达标配置依次为 3、5、5、6、8、8 种。点击选显卡。" src="docs/media/budget-wide-zh.webp">
+    </picture>
+  </a>
+</p>
+
+[并排看四条 MiniMax H3 实测](https://a842869143-source.github.io/renderslip/?compare=h3lab-draft~ajay-fov~b580-10s~play-metro&lang=zh&ref=ajay-fov) · [看失败与未计时的尝试](https://a842869143-source.github.io/renderslip/?view=gpus&clip=10&budget=15&tab=failed&lang=zh) · [只看带样片的记录](https://a842869143-source.github.io/renderslip/?view=all&samples=true&lang=zh)
+
+点任一用时条设为参照，勾选「只看差异」核对尺寸、加载状态和计时口径。可以保存带二维码的对比图，或导出附原始来源的 CSV。条件不同的记录无法直接给显卡排快慢。
 
 ## 三组实测对比
 
@@ -93,7 +111,7 @@
 - 达标表示原作者在对应配置上曾经跑完。本站不运行模型、不预测未测硬件的速度，也不对画质打分。
 - 140 条记录附有工作流、脚本或教程，68 条附有样片。首页 4 步实测的工作流模板默认设置为 20 步，复用前请先核对原始参数。
 - 有 70 条记录来自同一份报告。单次实测和多次运行的汇总数据都在库中，不能用这些数字推算成功率。我们没有在每种设备上独立复测。
-- 橙色电影票和山谷封面是 AI 生成的项目配图。首页录屏来自实际离线版，记录中的样片链接指向原作者的成片。
+- 橙色电影票、山谷和营地封面是 AI 生成的项目配图。首页录屏来自实际离线版，记录中的样片链接指向原作者的成片。
 
 [查看来源与计时口径](docs/method.md) · [测量 ComfyUI 用时](https://github.com/Comfy-Org/comfyui-benchmark) · [检查依赖和显存](https://github.com/wdfdsyhb/comfy-preflight)
 
@@ -104,7 +122,7 @@
 
 无需注册、API Key 或下载模型。下载 [renderslip.html](https://github.com/a842869143-source/renderslip/releases/latest/download/renderslip.html)，用浏览器打开即可。应用、数据、插画和字体都在同一个文件中。查看外部来源、在线样片和向 GitHub 投稿仍需联网。
 
-[下载 30 秒中文演示 MP4](https://github.com/a842869143-source/renderslip/releases/latest/download/RenderSlip-zh.mp4) · [完整界面截图](docs/media/finder-zh.png) · [最新版本和数据包](https://github.com/a842869143-source/renderslip/releases/latest)
+[下载 30 秒中文演示 MP4](https://github.com/a842869143-source/renderslip/releases/latest/download/RenderSlip-zh.mp4) · [完整界面截图](docs/media/finder-zh.png) · [选显卡页](docs/media/guide-zh.png) · [最新版本和数据包](https://github.com/a842869143-source/renderslip/releases/latest)
 
 </details>
 
